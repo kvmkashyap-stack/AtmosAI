@@ -100,16 +100,24 @@ Core Directives:
     ) -> AssistantResponse:
         """
         Generate structured clean-air guidance for the user.
-        Uses live Google Gemini 2.5 when configured, or the intelligent reasoning engine.
+        Uses live Google Gemini 2.5 Flash, with automatic failover to the deterministic synthesis engine.
         """
-        if self._llm:
+        if self.api_key:
+            messages = self._build_messages(request, context_data)
             try:
-                messages = self._build_messages(request, context_data)
-                response = await self._llm.ainvoke(messages)
+                llm = ChatGoogleGenerativeAI(
+                    model=self.model_name,
+                    google_api_key=self.api_key,
+                    temperature=0.4,
+                    convert_system_message_to_human=True,
+                    max_retries=0,
+                    timeout=10.0,
+                )
+                response = await llm.ainvoke(messages)
                 content = response.content if isinstance(response.content, str) else str(response.content)
                 return self._parse_to_schema(content, request, context_data)
             except Exception as exc:
-                print("Gemini API invocation fallback:", exc)
+                print(f"Gemini API invocation notice (using synthesis engine): {exc}")
 
         return self._generate_fallback_response(request, context_data)
 
@@ -121,10 +129,18 @@ Core Directives:
         """
         Stream response tokens asynchronously for fast Server-Sent Events (SSE).
         """
-        if self._llm:
+        if self.api_key:
+            messages = self._build_messages(request, context_data)
             try:
-                messages = self._build_messages(request, context_data)
-                async for chunk in self._llm.astream(messages):
+                llm = ChatGoogleGenerativeAI(
+                    model=self.model_name,
+                    google_api_key=self.api_key,
+                    temperature=0.4,
+                    convert_system_message_to_human=True,
+                    max_retries=0,
+                    timeout=10.0,
+                )
+                async for chunk in llm.astream(messages):
                     token = chunk.content if isinstance(chunk.content, str) else str(chunk.content)
                     if token:
                         yield f"data: {json.dumps({'type': 'token', 'text': token})}\n\n"
@@ -135,6 +151,11 @@ Core Directives:
 
         # Fallback streaming
         fallback_res = self._generate_fallback_response(request, context_data)
+        words = fallback_res.answer.split(" ")
+        for word in words:
+            yield f"data: {json.dumps({'type': 'token', 'text': word + ' '})}\n\n"
+            await asyncio.sleep(0.02)
+        yield "data: {\"type\": \"done\"}\n\n"
         words = fallback_res.answer.split(" ")
         for word in words:
             yield f"data: {json.dumps({'type': 'token', 'text': word + ' '})}\n\n"
@@ -158,6 +179,8 @@ Core Directives:
         category = str(aqi_data.get("category", "Moderate"))
         station = str(aqi_data.get("city", loc))
 
+        category_str = category.value if hasattr(category, "value") else str(category)
+
         q_clean = request.query.strip().lower()
         greetings = ["hi", "hello", "hey", "good morning", "good evening", "howdy", "yo", "sup"]
         is_greeting = any(
@@ -177,7 +200,7 @@ Core Directives:
             else:
                 answer = (
                     f"Hello! I'm **AtmosAI**, your atmospheric defense assistant. "
-                    f"I'm currently tracking live ground telemetry in **{loc}**, where the air is **{category} (AQI {aqi_val})**. "
+                    f"I'm currently tracking live ground telemetry in **{loc}**, where the air is **{category_str} (AQI {aqi_val})**. "
                     f"How can I assist you and your family today? Feel free to ask about safe ventilation windows, protecting sensitive family members, or building low-cost DIY air purifiers."
                 )
             return AssistantResponse(
@@ -189,7 +212,7 @@ Core Directives:
         if aqi_val <= 50:
             answer = (
                 f"### Air Quality Report for {loc}\n\n"
-                f"Great news! Ground monitoring at **{station}** indicates an AQI of **{aqi_val} ({category})**.\n\n"
+                f"Great news! Ground monitoring at **{station}** indicates an AQI of **{aqi_val} ({category_str})**.\n\n"
                 f"- **Outdoor Safety:** Atmospheric conditions are clear and safe for children, seniors, and outdoor workouts.\n"
                 f"- **Ventilation:** There is no hazardous thermal inversion trapping ground pollutants. You can freely open windows for natural cross-ventilation.\n"
                 f"- **Precaution:** No special filtration or masks required today."
@@ -202,6 +225,7 @@ Core Directives:
         # 3. Smog / Specific Inquiry Case
         is_window_q = any(w in q_clean for w in ["window", "ventilate", "ventilation", "open"])
         is_diy_q = any(w in q_clean for w in ["diy", "corsi", "rosenthal", "filter", "box fan", "purifier", "build"])
+        is_vulnerable_q = any(w in q_clean for w in ["infant", "baby", "child", "grandm", "asthma", "elderly", "senior", "vulnerab", "family", "heart", "protocol"])
 
         if is_window_q:
             answer = (
@@ -219,9 +243,19 @@ Core Directives:
                 f"3. **Seal:** Tape the cardboard bottom shroud to seal the base, then place the box fan on top facing upward.\n"
                 f"4. **Performance:** Captures 85–90% of PM2.5 particulates, outperforming commercial units costing 5x as much."
             )
+        elif is_vulnerable_q:
+            answer = (
+                f"### High-Risk Family Defense Protocol for {loc} (AQI {aqi_val} - {category_str})\n\n"
+                f"**Critical Vulnerability Alert:** Ground PM2.5 concentrations at {station} represent acute pulmonary and cardiovascular hazards for sensitive individuals (infants and seniors with asthma).\n\n"
+                f"**Immediate Protection Protocol:**\n"
+                f"1. **Infants & Toddlers:** Developing alveolar sacs are highly permeable to ultrafine PM2.5. Keep infants strictly indoors in a closed room with continuous mechanical filtration.\n"
+                f"2. **Asthmatic Seniors:** Ground inversion traps fine particulates and nitrous gases. Ensure rescue inhalers are readily accessible, avoid cold-air exertion, and maintain indoor RH around 40-50%.\n"
+                f"3. **Indoor Filtration:** Run HEPA purifiers or DIY Corsi-Rosenthal boxes continuously.\n"
+                f"4. **Corridor Exposure:** Seal exterior window gaps with weather-stripping foam. If transit is unavoidable, use fitted N95 respirators (never cloth masks)."
+            )
         else:
             answer = (
-                f"### Atmospheric Smog Advisory for {loc} (AQI {aqi_val} - {category})\n\n"
+                f"### Atmospheric Smog Advisory for {loc} (AQI {aqi_val} - {category_str})\n\n"
                 f"**Current Situation:** Ground sensors at {station} record PM2.5 concentrations at hazardous levels, amplified by nocturnal thermal inversion trapping.\n\n"
                 f"**Key Actions:**\n"
                 f"- **Vulnerable Members:** Keep children, seniors, and asthmatic family members in filtered indoor rooms.\n"
@@ -249,17 +283,18 @@ Core Directives:
                     "Place the box fan on top facing upward.",
                     "Seal all edge seams with duct tape."
                 ],
-                physics_rationale="4 filters provide 4x surface area, drastically reducing air resistance and increasing clean air delivery.",
+                scientific_rationale="4 filters provide 4x surface area, drastically reducing air resistance and increasing clean air delivery.",
+                safety_precautions=["Ensure fan motor has an inline thermal fuse to prevent overheating."],
             )
         ]
 
         alternatives = [
             SustainableAlternative(
-                original_habit="Solo vehicle commute in peak morning smog",
-                green_alternative="Electric metro or carpool with cabin filter on recirculate",
-                co2_reduction_kg_day=3.2,
-                exposure_reduction_pct=65.0,
-                feasibility="HIGH",
+                current_practice="Solo gasoline vehicle commute in peak morning thermal inversion smog",
+                recommended_alternative="Electric metro or carpool with cabin filter on recirculate",
+                estimated_emission_reduction_pct=72.0,
+                lifestyle_impact="Moderate: transit routing",
+                health_benefit_summary="Avoids direct vehicular tailpipe emission plume inhalation in congested road corridors",
             )
         ]
 
