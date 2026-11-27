@@ -176,14 +176,10 @@ export default function AtmosphericMap({
         zoomControl: true,
       });
 
-      // CartoDB Tile Layer according to Theme
-      const tileUrl =
-        theme === "dark"
-          ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-          : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
-
-      tileLayerRef.current = L.tileLayer(tileUrl, {
-        attribution: '&copy; <a href="https://carto.com/">CARTO</a> &copy; OpenStreetMap',
+      // OpenStreetMap Public Tile Layer (Zero API Key Required)
+      tileLayerRef.current = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        subdomains: ["a", "b", "c"],
         maxZoom: 19,
       }).addTo(map);
 
@@ -228,15 +224,6 @@ export default function AtmosphericMap({
     };
   }, []);
 
-  // Update theme tile layer dynamically
-  useEffect(() => {
-    if (!mapInstanceRef.current || !tileLayerRef.current) return;
-    const tileUrl =
-      theme === "dark"
-        ? "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-        : "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png";
-    tileLayerRef.current.setUrl(tileUrl);
-  }, [theme]);
 
   // Toggle WAQI Heatmap Layer
   useEffect(() => {

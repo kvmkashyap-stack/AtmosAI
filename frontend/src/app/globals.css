@@ -67,3 +67,8 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: #06b6d4;
 }
+
+/* Dark Mode Radar Filter for OpenStreetMap Tiles (Zero API Key Needed) */
+.dark .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(82%) contrast(92%);
+}
