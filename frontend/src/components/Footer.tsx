@@ -1,5 +1,6 @@
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Wind, ShieldCheck, Activity } from "lucide-react";
 
 export default function Footer() {
@@ -8,9 +9,9 @@ export default function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
         {/* Brand & Mission */}
         <div className="md:col-span-2 space-y-3">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center">
-              <Wind className="w-4 h-4 text-cyan-500 dark:text-cyan-400" />
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center overflow-hidden p-1 shadow-sm">
+              <Image src="/logo.png" alt="AtmosAI Logo" width={32} height={32} className="object-contain" />
             </div>
             <span className="text-lg font-bold text-slate-900 dark:text-white tracking-wide">
               Atmos<span className="text-cyan-500 dark:text-cyan-400">AI</span>

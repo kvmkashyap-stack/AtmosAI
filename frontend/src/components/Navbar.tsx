@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { Wind, Sparkles, Sun, Moon, Menu, X } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
@@ -24,8 +25,8 @@ export default function Navbar() {
         {/* Brand Logo */}
         <Link href="/" className="flex items-center gap-3 group focus:outline-none focus:ring-2 focus:ring-cyan-400 rounded-lg p-1">
           <div className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 p-[1px] shadow-md shadow-cyan-500/20 group-hover:shadow-cyan-400/40 transition">
-            <div className="w-full h-full bg-white dark:bg-slate-950 rounded-xl flex items-center justify-center">
-              <Wind className="w-5 h-5 text-cyan-500 dark:text-cyan-400 group-hover:rotate-12 transition-transform duration-300" />
+            <div className="w-full h-full bg-white dark:bg-slate-950 rounded-xl flex items-center justify-center overflow-hidden p-0.5">
+              <Image src="/logo.png" alt="AtmosAI Logo" width={36} height={36} className="object-contain" priority />
             </div>
           </div>
           <div className="flex flex-col">

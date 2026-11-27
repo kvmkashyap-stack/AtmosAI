@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
+import Image from "next/image";
 import {
   Sparkles,
   Send,
@@ -122,9 +123,9 @@ How can I help protect your home and family today?`,
       {/* Console Header */}
       <div className="px-5 py-3.5 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-cyan-400 to-blue-600 p-[1px] shadow-sm">
-            <div className="w-full h-full bg-white dark:bg-slate-950 rounded-xl flex items-center justify-center">
-              <Bot className="w-4 h-4 text-cyan-500 dark:text-cyan-400" />
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-400 to-blue-600 p-[1px] shadow-sm">
+            <div className="w-full h-full bg-white dark:bg-slate-950 rounded-xl flex items-center justify-center overflow-hidden p-0.5">
+              <Image src="/logo.png" alt="AtmosAI Emblem" width={32} height={32} className="object-contain" />
             </div>
           </div>
           <div>

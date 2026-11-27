@@ -9,6 +9,11 @@ export const metadata: Metadata = {
   title: "AtmosAI - Autonomous Atmospheric Smog Defense Platform",
   description:
     "Intelligent atmospheric defense platform helping families and urban communities navigate severe winter smog and nocturnal thermal inversion with low-emission routines and verified indoor air quality hacks.",
+  icons: {
+    icon: "/logo.png",
+    shortcut: "/logo.png",
+    apple: "/logo.png",
+  },
 };
 
 export default function RootLayout({

@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Sparkles,
   Wind,
@@ -25,6 +26,22 @@ export default function HomePage() {
       <section className="relative pt-12 sm:pt-20 pb-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full text-center">
         {/* Glowing atmospheric orb backdrop */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] sm:w-[750px] h-[350px] sm:h-[450px] bg-gradient-to-tr from-cyan-500/20 via-blue-600/15 to-transparent rounded-full blur-[110px] pointer-events-none -z-10" />
+
+        {/* Logo Emblem Visual Anchor */}
+        <div className="flex justify-center mb-6">
+          <div className="relative group p-1.5 rounded-3xl bg-gradient-to-tr from-cyan-400/40 via-blue-500/20 to-emerald-400/30 shadow-2xl shadow-cyan-500/20 backdrop-blur-md transition-transform duration-300 hover:scale-105">
+            <div className="bg-white/95 dark:bg-slate-950/90 rounded-[22px] p-2.5 flex items-center justify-center">
+              <Image
+                src="/logo.png"
+                alt="AtmosAI Emblem"
+                width={84}
+                height={84}
+                className="object-contain drop-shadow-md"
+                priority
+              />
+            </div>
+          </div>
+        </div>
 
         {/* Live Status Pill */}
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-white/80 dark:bg-slate-900/80 border border-slate-200 dark:border-cyan-500/40 text-cyan-600 dark:text-cyan-300 shadow-md mb-6 backdrop-blur-md">
