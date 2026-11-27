@@ -49,7 +49,7 @@ export default function LiveAQIWidget({
     return { bg: "bg-purple-900/30", border: "border-purple-500/60", text: "text-purple-600 dark:text-purple-300", label: "Hazardous" };
   };
 
-  const currentStyles = data ? getCategoryStyles(data.aqi) : getCategoryStyles(342);
+  const currentStyles = data ? getCategoryStyles(data.aqi) : getCategoryStyles(50);
 
   return (
     <div className="w-full glass-panel rounded-2xl p-5 sm:p-6 relative overflow-hidden transition-all duration-300">

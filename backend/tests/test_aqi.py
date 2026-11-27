@@ -10,7 +10,7 @@ from app.services.aqi_service import aqi_service
 async def test_aqi_service_telemetry():
     """Verify AQI service returns valid pollutants and inversion telemetry."""
     report = await aqi_service.get_city_aqi("Delhi")
-    assert report.city == "Delhi"
+    assert "delhi" in report.city.lower()
     assert report.aqi > 0
     assert report.pollutants.pm25 > 0
     assert report.pollutants.pm10 > 0

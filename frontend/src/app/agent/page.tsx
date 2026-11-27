@@ -18,7 +18,7 @@ import ImpactCalculator from "@/components/ImpactCalculator";
 
 export default function AgentPage() {
   const [activeCity, setActiveCity] = useState("Delhi");
-  const [activeAQI, setActiveAQI] = useState(342);
+  const [activeAQI, setActiveAQI] = useState<number | null>(null);
   const [rightPanelTab, setRightPanelTab] = useState<"radar" | "diy" | "impact">("radar");
 
   return (
@@ -41,7 +41,7 @@ export default function AgentPage() {
         {/* Quick Station Badge */}
         <div className="flex items-center gap-2">
           <div className="px-3.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs text-slate-600 dark:text-slate-300">
-            Active Station: <strong className="text-cyan-600 dark:text-cyan-400">{activeCity}</strong> (AQI: <strong className="text-purple-600 dark:text-purple-300">{activeAQI}</strong>)
+            Active Station: <strong className="text-cyan-600 dark:text-cyan-400">{activeCity}</strong> (AQI: <strong className="text-purple-600 dark:text-purple-300">{activeAQI !== null ? activeAQI : "Live..."}</strong>)
           </div>
         </div>
       </div>
@@ -116,7 +116,7 @@ export default function AgentPage() {
             )}
 
             {rightPanelTab === "impact" && (
-              <ImpactCalculator initialAQI={activeAQI} />
+              <ImpactCalculator initialAQI={activeAQI || undefined} />
             )}
           </div>
         </div>

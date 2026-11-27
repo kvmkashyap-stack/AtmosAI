@@ -28,7 +28,7 @@ async def test_api_aqi_endpoints_direct():
     """Verify AQI current and ventilation endpoints."""
     req = make_mock_request("/api/v1/aqi/current")
     current = await aqi.get_current_aqi(request=req, city="Delhi", lat=None, lon=None)
-    assert current.city == "Delhi"
+    assert "delhi" in current.city.lower()
     assert current.aqi > 0
 
     vent = await aqi.get_ventilation_window(request=req, city="Delhi")

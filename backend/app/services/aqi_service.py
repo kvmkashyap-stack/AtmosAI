@@ -67,39 +67,69 @@ class AQIService:
         return report
 
     async def _fetch_waqi_api(self, city: str) -> AQIReportResponse:
-        """Fetch live telemetry from WAQI API."""
-        url = f"https://api.waqi.info/feed/{city}/?token={settings.WAQI_API_TOKEN}"
-        async with httpx.AsyncClient(timeout=8.0) as client:
-            response = await client.get(url)
-            data = response.json()
-            if data.get("status") != "ok":
-                raise ValueError(f"WAQI API Error: {data.get('data')}")
+        """Fetch live telemetry from WAQI API with intelligent search fallback."""
+        clean_city = city.strip()
+        feed_data = None
 
-            feed_data = data["data"]
-            aqi_val = int(feed_data.get("aqi", 150))
+        async with httpx.AsyncClient(timeout=8.0) as client:
+            # Step 1: Direct feed lookup
+            url = f"https://api.waqi.info/feed/{clean_city}/?token={settings.WAQI_API_TOKEN}"
+            try:
+                response = await client.get(url)
+                data = response.json()
+                if data.get("status") == "ok" and isinstance(data.get("data"), dict):
+                    feed_data = data["data"]
+            except Exception:
+                pass
+
+            # Step 2: Intelligent search lookup if direct feed is missing or unknown
+            if not feed_data:
+                search_url = f"https://api.waqi.info/search/?keyword={clean_city}&token={settings.WAQI_API_TOKEN}"
+                response = await client.get(search_url)
+                search_res = response.json()
+                if search_res.get("status") == "ok" and search_res.get("data"):
+                    best_match = search_res["data"][0]
+                    uid = best_match.get("uid")
+                    if uid:
+                        station_url = f"https://api.waqi.info/feed/@{uid}/?token={settings.WAQI_API_TOKEN}"
+                        st_res = await client.get(station_url)
+                        st_data = st_res.json()
+                        if st_data.get("status") == "ok" and isinstance(st_data.get("data"), dict):
+                            feed_data = st_data["data"]
+
+            if not feed_data:
+                raise ValueError(f"No live station found for city: {city}")
+
+            aqi_val = int(feed_data.get("aqi", 50))
             iaqi = feed_data.get("iaqi", {})
 
-            pm25_val = float(iaqi.get("pm25", {}).get("v", aqi_val * 0.65))
-            pm10_val = float(iaqi.get("pm10", {}).get("v", aqi_val * 1.1))
-            no2_val = float(iaqi.get("no2", {}).get("v", 25.0))
-            so2_val = float(iaqi.get("so2", {}).get("v", 8.0))
-            co_val = float(iaqi.get("co", {}).get("v", 1.2))
-            o3_val = float(iaqi.get("o3", {}).get("v", 15.0))
+            pm25_val = float(iaqi.get("pm25", {}).get("v", max(5.0, aqi_val * 0.65)))
+            pm10_val = float(iaqi.get("pm10", {}).get("v", max(10.0, aqi_val * 1.05)))
+            no2_val = float(iaqi.get("no2", {}).get("v", 15.0))
+            so2_val = float(iaqi.get("so2", {}).get("v", 5.0))
+            co_val = float(iaqi.get("co", {}).get("v", 0.5))
+            o3_val = float(iaqi.get("o3", {}).get("v", 20.0))
 
             pollutants = PollutantsBreakdown(
-                pm25=pm25_val, pm10=pm10_val, no2=no2_val, so2=so2_val, co=co_val, o3=o3_val
+                pm25=round(pm25_val, 1),
+                pm10=round(pm10_val, 1),
+                no2=round(no2_val, 1),
+                so2=round(so2_val, 1),
+                co=round(co_val, 1),
+                o3=round(o3_val, 1),
             )
             inversion_status = self._assess_thermal_inversion(aqi_val)
+            station_name = feed_data.get("city", {}).get("name", city)
 
             return AQIReportResponse(
-                city=feed_data.get("city", {}).get("name", city),
+                city=station_name,
                 aqi=aqi_val,
                 category=self._categorize_aqi(aqi_val),
                 pollutants=pollutants,
                 thermal_inversion=inversion_status,
                 health_recommendation=self._generate_advisory(aqi_val),
                 timestamp_utc=datetime.now(timezone.utc).isoformat(),
-                data_source="World Air Quality Index (WAQI Live Station)",
+                data_source=f"WAQI Live Station: {station_name}",
             )
 
     def _simulate_winter_smog_physics(
@@ -259,16 +289,24 @@ class AQIService:
     def _assess_thermal_inversion(self, aqi: int) -> ThermalInversionStatus:
         hour = datetime.now().hour
         is_trapping_hours = (hour >= 20 or hour <= 9)
-        risk = (
-            InversionRiskLevel.SEVERE if aqi > 250 and is_trapping_hours else
-            InversionRiskLevel.HIGH if is_trapping_hours else
-            InversionRiskLevel.LOW
-        )
+        # An inversion trap only concentrates hazardous smog when pollution exists (AQI > 100)
+        is_inversion_active = is_trapping_hours and aqi > 100
+
+        if aqi <= 50:
+            risk = InversionRiskLevel.LOW
+            cause = "Clear, well-dispersed clean air. No hazardous inversion trap present."
+        elif not is_trapping_hours:
+            risk = InversionRiskLevel.LOW
+            cause = "Solar convection active; atmospheric boundary layer well mixed."
+        else:
+            risk = InversionRiskLevel.SEVERE if aqi > 250 else InversionRiskLevel.HIGH
+            cause = "Radiative surface cooling trapping particulate layer near ground level."
+
         return ThermalInversionStatus(
-            is_active=is_trapping_hours,
+            is_active=is_inversion_active,
             inversion_layer_strength=risk,
-            estimated_lifting_time="13:00 local time" if is_trapping_hours else "Solar convection active",
-            meteorological_cause="Radiative surface cooling trapping particulate layer near ground level",
+            estimated_lifting_time="13:00 local time" if is_inversion_active else "No active smog trap",
+            meteorological_cause=cause,
         )
 
     @staticmethod
@@ -281,7 +319,9 @@ class AQIService:
             return "UNHEALTHY: Children, seniors, and asthmatics should remain in filtered indoor environments."
         elif aqi > 100:
             return "MODERATE/SENSITIVE: Unhealthy for vulnerable groups; ventilate only during afternoon hours."
-        return "Air quality is acceptable. Maintain routine sustainable indoor habits."
+        elif aqi > 50:
+            return "MODERATE: Air quality is acceptable for most individuals."
+        return "EXCELLENT AIR QUALITY: Clear, fresh atmospheric conditions. Enjoy outdoor activities."
 
 
 aqi_service = AQIService()
