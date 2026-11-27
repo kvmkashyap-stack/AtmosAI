@@ -4,7 +4,7 @@ import { Wind, ShieldCheck, Activity } from "lucide-react";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/90 text-slate-600 dark:text-slate-400 text-sm py-12 relative z-10 transition-colors">
+    <footer className="border-t border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-950/90 text-slate-600 dark:text-slate-400 text-sm py-12 relative z-10 transition-colors">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
         {/* Brand & Mission */}
         <div className="md:col-span-2 space-y-3">
@@ -17,7 +17,7 @@ export default function Footer() {
             </span>
           </div>
           <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm max-w-md leading-relaxed">
-            Empowering vulnerable families and urban communities to conquer severe winter smog and nocturnal thermal inversion with real-time atmospheric science, low-emission daily routines, and open-source aerosol filtration.
+            Empowering families and urban communities to conquer severe winter smog and nocturnal thermal inversion with real-time atmospheric science, low-emission daily routines, and verified indoor filtration engineering.
           </p>
           <div className="flex items-center gap-3 text-xs text-cyan-600 dark:text-cyan-300/80 pt-2">
             <span className="flex items-center gap-1">
@@ -25,7 +25,7 @@ export default function Footer() {
             </span>
             <span>•</span>
             <span className="flex items-center gap-1">
-              <Activity className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400" /> Berkeley Earth Equivalence Model
+              <Activity className="w-3.5 h-3.5 text-blue-500 dark:text-blue-400" /> Open Environmental Science
             </span>
           </div>
         </div>
@@ -36,17 +36,17 @@ export default function Footer() {
           <ul className="space-y-2 text-xs">
             <li>
               <Link href="/" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition">
-                Live Smog Radar
+                Home
               </Link>
             </li>
             <li>
               <Link href="/about" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition">
-                Thermal Inversion Science
+                About the Crisis
               </Link>
             </li>
             <li>
               <Link href="/how-it-works" className="hover:text-cyan-500 dark:hover:text-cyan-400 transition">
-                Decision & Tool Pipeline
+                How It Works
               </Link>
             </li>
             <li>
@@ -57,11 +57,11 @@ export default function Footer() {
           </ul>
         </div>
 
-        {/* Scientific & Impact Sources */}
+        {/* Verified Science */}
         <div>
-          <h4 className="text-slate-900 dark:text-white font-semibold text-xs uppercase tracking-wider mb-3">Verified Scientific Models</h4>
+          <h4 className="text-slate-900 dark:text-white font-semibold text-xs uppercase tracking-wider mb-3">Verified Science</h4>
           <ul className="space-y-2 text-xs text-slate-500 dark:text-slate-400">
-            <li>World Air Quality Index (Live Telemetry)</li>
+            <li>Live Ground Telemetry Network</li>
             <li>Berkeley Earth Inhalation Formula</li>
             <li>Corsi-Rosenthal Box Fan CADR Specs</li>
             <li>Diurnal Boundary Layer Physics</li>
@@ -70,9 +70,9 @@ export default function Footer() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pt-6 border-t border-slate-200 dark:border-slate-900 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500">
-        <p>© 2026 AtmosAI Platform. Open Science & Clean Air Defense.</p>
+        <p>© 2026 AtmosAI. Clean Air & Atmospheric Intelligence.</p>
         <p className="flex items-center gap-1 mt-2 sm:mt-0 text-cyan-600 dark:text-cyan-400 font-medium">
-          Public Access • Deterministic Tool Calling • Zero Barriers
+          Public Access • Open Tools • Zero Friction
         </p>
       </div>
     </footer>
