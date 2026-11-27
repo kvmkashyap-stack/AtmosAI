@@ -4,14 +4,10 @@ import React, { useState } from "react";
 import Link from "next/link";
 import {
   Sparkles,
-  Wind,
-  ShieldAlert,
-  HeartPulse,
-  Activity,
-  Layers,
   ArrowRight,
   Sun,
-  ShieldCheck,
+  Layers,
+  Activity,
   CheckCircle2,
 } from "lucide-react";
 import LiveAQIWidget from "@/components/LiveAQIWidget";
@@ -19,32 +15,31 @@ import SafeWindowTimeline from "@/components/SafeWindowTimeline";
 
 export default function HomePage() {
   const [selectedCity, setSelectedCity] = useState("Delhi");
-  const [activeAQI, setActiveAQI] = useState(342);
 
   return (
     <div className="flex flex-col gap-16 sm:gap-24 pb-20">
-      {/* Hero Section: Live Motion & Atmospheric Vibe Poster */}
+      {/* Hero Section: Live Motion & Atmospheric Air Poster */}
       <section className="relative pt-12 sm:pt-20 pb-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full text-center">
-        {/* Glowing atmospheric orb backdrop */}
+        {/* Ambient atmospheric glow orb */}
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] sm:w-[750px] h-[350px] sm:h-[450px] bg-gradient-to-tr from-cyan-500/20 via-blue-600/15 to-transparent rounded-full blur-[110px] pointer-events-none -z-10" />
 
         {/* Live Status Pill */}
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-slate-900/80 border border-cyan-500/40 text-cyan-300 shadow-lg shadow-cyan-500/10 mb-6 backdrop-blur-md">
-          <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
-          <span>Google Build with AI Hackathon 2026</span>
-          <span className="text-slate-500">•</span>
-          <span className="text-white">Active Smog Season Defense</span>
+        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-bold bg-white/80 dark:bg-slate-900/80 border border-cyan-500/40 text-cyan-700 dark:text-cyan-300 shadow-sm mb-6 backdrop-blur-md">
+          <span className="w-2 h-2 rounded-full bg-cyan-500 dark:bg-cyan-400 animate-ping" />
+          <span>Autonomous Atmospheric Defense Platform</span>
+          <span className="text-slate-400 dark:text-slate-500">•</span>
+          <span className="text-slate-800 dark:text-white">Active Smog Season Defense</span>
         </div>
 
         {/* Main Headline */}
-        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white max-w-5xl mx-auto leading-[1.1]">
+        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-slate-900 dark:text-white max-w-5xl mx-auto leading-[1.1]">
           Conquer Severe Winter Smog with{" "}
-          <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-cyan-400 to-blue-400 text-glow-cyan">
-            Autonomous Atmospheric GenAI
+          <span className="text-transparent bg-clip-text bg-gradient-to-r from-cyan-500 via-cyan-400 to-blue-600 dark:from-cyan-300 dark:via-cyan-400 dark:to-blue-400">
+            Intelligent Atmospheric Science
           </span>
         </h1>
 
-        <p className="mt-6 text-base sm:text-lg lg:text-xl text-slate-300 max-w-3xl mx-auto leading-relaxed font-normal">
+        <p className="mt-6 text-base sm:text-lg lg:text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto leading-relaxed font-normal">
           When nocturnal thermal inversion traps hazardous toxic smog over your city, AtmosAI guides your family with real-time diurnal physics, tailored low-emission routines, and verified open-source Corsi-Rosenthal DIY filtration.
         </p>
 
@@ -52,38 +47,38 @@ export default function HomePage() {
         <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
           <Link
             href="/agent"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full text-base font-extrabold text-slate-950 bg-gradient-to-r from-cyan-400 via-cyan-300 to-blue-400 shadow-xl shadow-cyan-500/30 hover:shadow-cyan-400/50 hover:scale-[1.03] active:scale-[0.98] transition-all duration-200"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full text-base font-extrabold text-slate-950 bg-gradient-to-r from-cyan-400 via-cyan-300 to-blue-400 shadow-xl shadow-cyan-500/25 hover:shadow-cyan-400/45 hover:scale-[1.03] active:scale-[0.98] transition-all duration-200"
           >
             <Sparkles className="w-5 h-5 fill-current" />
-            <span>Explore the Agent</span>
+            <span>Explore Agent</span>
             <ArrowRight className="w-4 h-4 ml-1" />
           </Link>
 
           <Link
             href="/how-it-works"
-            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full text-base font-semibold text-slate-200 hover:text-white bg-slate-900/80 hover:bg-slate-850 border border-slate-700 hover:border-cyan-400/50 transition backdrop-blur-md"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full text-base font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:border-cyan-400/50 transition backdrop-blur-md"
           >
             <span>How It Works</span>
           </Link>
         </div>
 
-        {/* Quick Vibe Ticker */}
-        <div className="mt-12 pt-8 border-t border-slate-800/80 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto text-left">
+        {/* Quick Atmospheric Metrics Ticker */}
+        <div className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800/80 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto text-left">
           <div className="p-3">
-            <span className="text-2xl font-black text-cyan-300 block">13:00 - 15:30</span>
-            <span className="text-xs text-slate-400">Daylight Ventilation Window</span>
+            <span className="text-2xl font-black text-cyan-600 dark:text-cyan-300 block">13:00 - 15:30</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">Daylight Ventilation Window</span>
           </div>
           <div className="p-3">
-            <span className="text-2xl font-black text-white block">90% PM2.5</span>
-            <span className="text-xs text-slate-400">Blocked via MERV-13 DIY Filter</span>
+            <span className="text-2xl font-black text-slate-900 dark:text-white block">90% PM2.5</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">Blocked via MERV-13 DIY Filter</span>
           </div>
           <div className="p-3">
-            <span className="text-2xl font-black text-cyan-300 block">Berkeley Earth</span>
-            <span className="text-xs text-slate-400">Verified Cigarette Equivalence</span>
+            <span className="text-2xl font-black text-cyan-600 dark:text-cyan-300 block">Berkeley Earth</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">Verified Cigarette Equivalence</span>
           </div>
           <div className="p-3">
-            <span className="text-2xl font-black text-white block">100% Free</span>
-            <span className="text-xs text-slate-400">Public & Zero Login Barrier</span>
+            <span className="text-2xl font-black text-slate-900 dark:text-white block">100% Free</span>
+            <span className="text-xs text-slate-500 dark:text-slate-400">Public & Zero Login Barrier</span>
           </div>
         </div>
       </section>
@@ -91,9 +86,8 @@ export default function HomePage() {
       {/* Live Ground Radar & Thermal Inversion Telemetry */}
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
         <LiveAQIWidget
-          onLocationChange={(loc, aqi) => {
+          onLocationChange={(loc) => {
             setSelectedCity(loc);
-            setActiveAQI(aqi);
           }}
         />
       </section>
@@ -103,17 +97,17 @@ export default function HomePage() {
         <SafeWindowTimeline city={selectedCity} />
       </section>
 
-      {/* High-Impact Feature Grid with Direct "Explore the Agent" CTAs */}
+      {/* High-Impact Feature Grid with Direct "Explore Agent" Links */}
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
         <div className="text-center max-w-3xl mx-auto mb-12">
-          <span className="text-xs font-bold uppercase tracking-wider text-cyan-400">
+          <span className="text-xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">
             Engineered For Severe Smog
           </span>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white mt-1">
-            Beyond Generic AQI Alerts: Direct Actionable Protection
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white mt-1">
+            Direct Actionable Protection Grounded In Science
           </h2>
-          <p className="mt-3 text-slate-400 text-sm sm:text-base">
-            Generic weather apps tell you the air is bad. AtmosAI gives your family the exact physics, schedule, and open-source tools to stay safe.
+          <p className="mt-3 text-slate-600 dark:text-slate-400 text-sm sm:text-base">
+            Generic weather apps simply report bad air. AtmosAI equips your home with the exact physics, schedule, and open-source tools to stay safe.
           </p>
         </div>
 
@@ -121,17 +115,17 @@ export default function HomePage() {
           {/* Feature 1 */}
           <div className="glass-panel glass-panel-hover rounded-2xl p-7 flex flex-col justify-between">
             <div>
-              <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-5">
+              <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-600 dark:text-cyan-400 mb-5">
                 <Sun className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">Diurnal Inversion Physics</h3>
-              <p className="text-slate-400 text-sm leading-relaxed">
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Diurnal Inversion Physics</h3>
+              <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
                 Tracks nocturnal radiative ground cooling. Informs you precisely when the thermal inversion clamps particulates down and when convective solar mixing opens the safe daylight window.
               </p>
             </div>
-            <div className="mt-6 pt-4 border-t border-slate-800">
-              <Link href="/agent" className="inline-flex items-center text-xs font-bold text-cyan-400 hover:text-cyan-300 gap-1">
-                <span>Test in Agent Console</span>
+            <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800">
+              <Link href="/agent" className="inline-flex items-center text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-300 gap-1">
+                <span>Open in Agent Workspace</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -140,16 +134,16 @@ export default function HomePage() {
           {/* Feature 2 */}
           <div className="glass-panel glass-panel-hover rounded-2xl p-7 flex flex-col justify-between">
             <div>
-              <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 mb-5">
+              <div className="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400 mb-5">
                 <Layers className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">Corsi-Rosenthal DIY Filters</h3>
-              <p className="text-slate-400 text-sm leading-relaxed">
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Corsi-Rosenthal DIY Filters</h3>
+              <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
                 Step-by-step assembly calculator for $50 box-fan filtration systems delivering 450+ CFM clean air rate—outperforming commercial purifiers at a fraction of the cost.
               </p>
             </div>
-            <div className="mt-6 pt-4 border-t border-slate-800">
-              <Link href="/agent" className="inline-flex items-center text-xs font-bold text-cyan-400 hover:text-cyan-300 gap-1">
+            <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800">
+              <Link href="/agent" className="inline-flex items-center text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-300 gap-1">
                 <span>Launch Filter Simulator</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
@@ -159,16 +153,16 @@ export default function HomePage() {
           {/* Feature 3 */}
           <div className="glass-panel glass-panel-hover rounded-2xl p-7 flex flex-col justify-between">
             <div>
-              <div className="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 mb-5">
+              <div className="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-400 mb-5">
                 <Activity className="w-6 h-6" />
               </div>
-              <h3 className="text-xl font-bold text-white mb-2">Quantified Impact & Cigarettes</h3>
-              <p className="text-slate-400 text-sm leading-relaxed">
-                Converts inhaled microgram reductions into Berkeley Earth cigarette equivalence and community CO2 mitigation, giving users clear validation of their daily choices.
+              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Quantified Impact & Cigarettes</h3>
+              <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">
+                Converts inhaled microgram reductions into Berkeley Earth cigarette equivalence and community CO2 mitigation, validating your daily sustainable routines.
               </p>
             </div>
-            <div className="mt-6 pt-4 border-t border-slate-800">
-              <Link href="/agent" className="inline-flex items-center text-xs font-bold text-cyan-400 hover:text-cyan-300 gap-1">
+            <div className="mt-6 pt-4 border-t border-slate-200 dark:border-slate-800">
+              <Link href="/agent" className="inline-flex items-center text-xs font-bold text-cyan-600 dark:text-cyan-400 hover:text-cyan-500 dark:hover:text-cyan-300 gap-1">
                 <span>Calculate Your Impact</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
@@ -179,16 +173,16 @@ export default function HomePage() {
 
       {/* Floating CTA Banner */}
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-        <div className="relative rounded-3xl p-8 sm:p-12 overflow-hidden bg-gradient-to-r from-blue-950/70 via-slate-900 to-cyan-950/70 border border-cyan-500/40 text-center flex flex-col items-center">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 mb-4">
-            <CheckCircle2 className="w-3.5 h-3.5 text-cyan-400" />
+        <div className="relative rounded-3xl p-8 sm:p-12 overflow-hidden bg-gradient-to-r from-blue-900/10 via-cyan-900/10 to-blue-900/10 dark:from-blue-950/70 dark:via-slate-900 dark:to-cyan-950/70 border border-cyan-500/40 text-center flex flex-col items-center">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 border border-cyan-500/30 mb-4">
+            <CheckCircle2 className="w-3.5 h-3.5 text-cyan-500 dark:text-cyan-400" />
             No Account Needed • Immediate Public Access
           </div>
-          <h2 className="text-2xl sm:text-4xl font-extrabold text-white max-w-2xl">
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 dark:text-white max-w-2xl">
             Protect Your Family From Severe Smog Right Now
           </h2>
-          <p className="text-slate-300 text-sm sm:text-base max-w-xl mt-3">
-            Connect directly with our LangGraph-orchestrated Gemini assistant to generate a tailored defense protocol for your home.
+          <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base max-w-xl mt-3">
+            Connect directly with the Atmos Agent workspace on the dedicated agent page to generate a tailored defense protocol for your home.
           </p>
           <div className="mt-8">
             <Link
@@ -196,7 +190,7 @@ export default function HomePage() {
               className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full text-base font-extrabold text-slate-950 bg-gradient-to-r from-cyan-400 to-blue-400 shadow-xl shadow-cyan-500/30 hover:scale-105 transition"
             >
               <Sparkles className="w-5 h-5 fill-current" />
-              <span>Explore Atmos Agent</span>
+              <span>Explore Agent</span>
             </Link>
           </div>
         </div>

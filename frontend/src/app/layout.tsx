@@ -5,19 +5,18 @@ import Footer from "@/components/Footer";
 import AtmosphereCanvas from "@/components/AtmosphereCanvas";
 
 export const metadata: Metadata = {
-  title: "AtmosAI - GenAI Smog Defense & Thermal Inversion Assistant",
+  title: "AtmosAI - Autonomous Atmospheric Smog Defense Platform",
   description:
-    "AI-powered atmospheric assistant helping families and urban communities navigate severe winter smog and nocturnal thermal inversion with low-emission routines and verified indoor air quality hacks.",
+    "Intelligent atmospheric assistant helping families and urban communities navigate severe winter smog and nocturnal thermal inversion with low-emission routines and verified indoor air quality hacks.",
   keywords: [
     "Air Quality",
     "Winter Smog",
     "Thermal Inversion",
-    "GenAI",
-    "LangGraph",
+    "Clean Air",
     "Corsi-Rosenthal Box",
     "PM2.5",
     "Berkeley Earth",
-    "Google Build with AI",
+    "Urban Pollution Defense",
   ],
 };
 
@@ -27,8 +26,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="dark scroll-smooth">
-      <body className="min-h-screen flex flex-col bg-[#040812] text-slate-100 antialiased selection:bg-cyan-500 selection:text-slate-950">
+    <html lang="en" className="dark scroll-smooth" suppressHydrationWarning>
+      <body className="min-h-screen flex flex-col bg-slate-50 text-slate-900 dark:bg-[#040812] dark:text-slate-100 antialiased selection:bg-cyan-500 selection:text-slate-950 transition-colors duration-200">
         <AtmosphereCanvas />
         <Navbar />
         <main className="flex-1 flex flex-col relative z-10">{children}</main>
