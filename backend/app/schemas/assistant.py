@@ -3,7 +3,7 @@ Pydantic Schemas for the GenAI Assistant requests, responses, and streaming even
 Ensures zero hardcoding and full compliance with Gemini Structured Outputs.
 """
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 from app.schemas.aqi import AQIReportResponse, SafeWindow
 from app.schemas.family import FamilyProfile, VulnerabilitySummary
@@ -29,6 +29,16 @@ class AssistantRequest(BaseModel):
     family_profile: FamilyProfile | None = Field(None, description="Optional custom family vulnerability parameters")
     location_override: str | None = Field(None, description="Optional city or neighborhood override")
     conversation_history: list[ChatMessage] = Field(default_factory=list, description="Prior conversation context")
+
+    @model_validator(mode="before")
+    @classmethod
+    def populate_aliases(cls, data: object) -> object:
+        if isinstance(data, dict):
+            if "query" not in data and "message" in data:
+                data["query"] = data["message"]
+            if "location_override" not in data and "location" in data:
+                data["location_override"] = data["location"]
+        return data
 
 
 class AssistantResponse(BaseModel):
