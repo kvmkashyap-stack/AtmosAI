@@ -24,15 +24,66 @@ interface AtmosphericMapProps {
   heightClass?: string;
 }
 
+// Comprehensive Global & Indian City Geocoding Dictionary (Instant 0ms resolution)
+const GLOBAL_CITY_COORDINATES: Record<string, [number, number]> = {
+  bangalore: [12.9716, 77.5946],
+  bengaluru: [12.9716, 77.5946],
+  chennai: [13.0827, 80.2707],
+  madras: [13.0827, 80.2707],
+  kolkata: [22.5726, 88.3639],
+  calcutta: [22.5726, 88.3639],
+  mumbai: [19.076, 72.8777],
+  bombay: [19.076, 72.8777],
+  delhi: [28.6139, 77.209],
+  "new delhi": [28.6139, 77.209],
+  hyderabad: [17.385, 78.4867],
+  pune: [18.5204, 73.8567],
+  ahmedabad: [23.0225, 72.5714],
+  jaipur: [26.9124, 75.7873],
+  lucknow: [26.8467, 80.9462],
+  patna: [25.5941, 85.1376],
+  chandigarh: [30.7333, 76.7794],
+  bhopal: [23.2599, 77.4126],
+  kochi: [9.9312, 76.2673],
+  thiruvananthapuram: [8.5241, 76.9366],
+  coimbatore: [11.0168, 76.9558],
+  visakhapatnam: [17.6868, 83.2185],
+  surat: [21.1702, 72.8311],
+  nagpur: [21.1458, 79.0882],
+  indore: [22.7196, 75.8577],
+  lahore: [31.5204, 74.3587],
+  karachi: [24.8607, 67.0011],
+  dhaka: [23.8103, 90.4125],
+  kathmandu: [27.7172, 85.324],
+  beijing: [39.9042, 116.4074],
+  shanghai: [31.2304, 121.4737],
+  tokyo: [35.6762, 139.6503],
+  london: [51.5074, -0.1278],
+  paris: [48.8566, 2.3522],
+  "new york": [40.7128, -74.006],
+  "los angeles": [34.0522, -118.2437],
+  chicago: [41.8781, -87.6298],
+  sydney: [-33.8688, 151.2093],
+  melbourne: [-37.8136, 144.9631],
+  honolulu: [21.3069, -157.8583],
+  singapore: [1.3521, 103.8198],
+  bangkok: [13.7563, 100.5018],
+  dubai: [25.2048, 55.2708],
+  berlin: [52.52, 13.405],
+};
+
 const POPULAR_CITIES = [
   { name: "Delhi", lat: 28.6139, lon: 77.209 },
+  { name: "Bangalore", lat: 12.9716, lon: 77.5946 },
+  { name: "Chennai", lat: 13.0827, lon: 80.2707 },
+  { name: "Kolkata", lat: 22.5726, lon: 88.3639 },
+  { name: "Mumbai", lat: 19.076, lon: 72.8777 },
+  { name: "Hyderabad", lat: 17.385, lon: 78.4867 },
   { name: "New York", lat: 40.7128, lon: -74.006 },
   { name: "London", lat: 51.5074, lon: -0.1278 },
   { name: "Tokyo", lat: 35.6762, lon: 139.6503 },
   { name: "Sydney", lat: -33.8688, lon: 151.2093 },
   { name: "Honolulu", lat: 21.3069, lon: -157.8583 },
-  { name: "Paris", lat: 48.8566, lon: 2.3522 },
-  { name: "Beijing", lat: 39.9042, lon: 116.4074 },
 ];
 
 export default function AtmosphericMap({
@@ -43,6 +94,7 @@ export default function AtmosphericMap({
   const mapContainerRef = useRef<HTMLDivElement | null>(null);
   const mapInstanceRef = useRef<any>(null);
   const markerRef = useRef<any>(null);
+  const leafletRef = useRef<any>(null);
   const tileLayerRef = useRef<any>(null);
   const aqiLayerRef = useRef<any>(null);
 
@@ -80,7 +132,8 @@ export default function AtmosphericMap({
         </div>
       </div>
     `;
-    return L.divIcon({
+    const leafletObj = L?.divIcon ? L : leafletRef.current || (window as any).L?.default || (window as any).L;
+    return leafletObj.divIcon({
       html,
       className: "custom-map-pointer",
       iconSize: [44, 44],
@@ -89,64 +142,114 @@ export default function AtmosphericMap({
     });
   };
 
-  // Fetch telemetry and update marker
+  // Dynamic Geocoding Resolver: Dictionary -> Dynamic OSM Nominatim
+  const resolveCityCoordinates = async (cityName: string): Promise<[number, number] | null> => {
+    const clean = cityName.trim().toLowerCase();
+    
+    // 1. Direct dictionary match
+    if (GLOBAL_CITY_COORDINATES[clean]) {
+      return GLOBAL_CITY_COORDINATES[clean];
+    }
+    
+    // 2. Partial dictionary match (e.g. "Bangalore Urban", "Chennai Central")
+    for (const [key, val] of Object.entries(GLOBAL_CITY_COORDINATES)) {
+      if (clean.includes(key) || key.includes(clean)) {
+        return val;
+      }
+    }
+
+    // 3. Dynamic OSM Nominatim geocoding fallback for any arbitrary city worldwide
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(cityName)}&limit=1`,
+        { headers: { "Accept-Language": "en" } }
+      );
+      if (res.ok) {
+        const results = await res.json();
+        if (results && results.length > 0 && results[0].lat && results[0].lon) {
+          return [parseFloat(results[0].lat), parseFloat(results[0].lon)];
+        }
+      }
+    } catch (err) {
+      console.warn("Dynamic geocoding lookup failed:", err);
+    }
+
+    return null;
+  };
+
+  // Fetch telemetry and move the map pointer
   const updateLocationTelemetry = useCallback(
-    async (city: string, lat?: number, lon?: number, zoomLevel: number = 10) => {
+    async (city: string, explicitLat?: number, explicitLon?: number, zoomLevel: number = 11) => {
       setLoading(true);
       try {
-        const data = await fetchCurrentAQI(city, lat, lon);
+        let targetLat = explicitLat;
+        let targetLon = explicitLon;
+
+        // If coordinates weren't passed directly, resolve them via geocoder
+        if (targetLat === undefined || targetLon === undefined) {
+          const resolved = await resolveCityCoordinates(city);
+          if (resolved) {
+            targetLat = resolved[0];
+            targetLon = resolved[1];
+          }
+        }
+
+        // Fetch live ground telemetry
+        const data = await fetchCurrentAQI(city, targetLat, targetLon);
         setAqiData(data);
         setActiveCity(data.city || city);
 
-        const newLat = data.latitude ?? lat ?? coords.lat;
-        const newLon = data.longitude ?? lon ?? coords.lon;
-        const newCoords = { lat: newLat, lon: newLon };
+        // Calculate resolved coordinates
+        const finalLat = Number(data.latitude ?? targetLat ?? coords.lat);
+        const finalLon = Number(data.longitude ?? targetLon ?? coords.lon);
+        const newCoords = { lat: finalLat, lon: finalLon };
         setCoords(newCoords);
 
         if (onSelectCity) {
-          onSelectCity(data.city || city, data.aqi, newLat, newLon);
+          onSelectCity(data.city || city, data.aqi, finalLat, finalLon);
         }
 
-        // Update map view & marker if Leaflet is ready
-        if (mapInstanceRef.current) {
-          const L = (window as any).L;
-          if (L) {
-            mapInstanceRef.current.flyTo([newLat, newLon], zoomLevel, {
-              duration: 1.2,
-            });
+        // Update map view & marker
+        const L = leafletRef.current || (window as any).L?.default || (window as any).L;
+        if (mapInstanceRef.current && L) {
+          // Invalidate size to ensure container dimensions are accurate
+          mapInstanceRef.current.invalidateSize();
 
-            if (markerRef.current) {
-              markerRef.current.setLatLng([newLat, newLon]);
-              markerRef.current.setIcon(createPointerIcon(data.aqi, L));
-            } else {
-              markerRef.current = L.marker([newLat, newLon], {
-                icon: createPointerIcon(data.aqi, L),
-              }).addTo(mapInstanceRef.current);
-            }
+          // Smoothly pan & center on the target city
+          mapInstanceRef.current.setView([finalLat, finalLon], zoomLevel);
 
-            const col = getCategoryColor(data.aqi);
-            const popupContent = `
-              <div style="font-family: inherit; min-width: 200px; padding: 4px;">
-                <div style="font-weight: 800; font-size: 13px; margin-bottom: 4px; color: #0f172a;">
-                  📍 ${data.city || city}
-                </div>
-                <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
-                  <span style="display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700; color: white; background: ${col.hex};">
-                    AQI ${data.aqi} • ${col.name}
-                  </span>
-                </div>
-                <div style="font-size: 11px; color: #475569; line-height: 1.4;">
-                  <strong>PM2.5:</strong> ${data.pollutants?.pm25 ?? "--"} µg/m³<br/>
-                  <strong>Inversion:</strong> ${data.thermal_inversion_active ? "⚠️ Trapping Active" : "✅ Dispersed"}<br/>
-                  <strong>Telemetry:</strong> ${data.source || "WAQI Ground Station"}
-                </div>
-                <a href="/agent" style="display: block; margin-top: 8px; padding: 4px 10px; background: #06b6d4; color: #020617; font-weight: 700; font-size: 11px; text-align: center; border-radius: 6px; text-decoration: none;">
-                  Launch Atmos Agent Defense →
-                </a>
-              </div>
-            `;
-            markerRef.current.bindPopup(popupContent).openPopup();
+          const col = getCategoryColor(data.aqi);
+          const icon = createPointerIcon(data.aqi, L);
+
+          if (markerRef.current) {
+            markerRef.current.setLatLng([finalLat, finalLon]);
+            markerRef.current.setIcon(icon);
+          } else {
+            markerRef.current = L.marker([finalLat, finalLon], { icon }).addTo(mapInstanceRef.current);
           }
+
+          const popupContent = `
+            <div style="font-family: inherit; min-width: 200px; padding: 4px;">
+              <div style="font-weight: 800; font-size: 13px; margin-bottom: 4px; color: #0f172a;">
+                📍 ${data.city || city}
+              </div>
+              <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
+                <span style="display: inline-block; padding: 2px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700; color: white; background: ${col.hex};">
+                  AQI ${data.aqi} • ${col.name}
+                </span>
+              </div>
+              <div style="font-size: 11px; color: #475569; line-height: 1.4;">
+                <strong>Coordinates:</strong> ${finalLat.toFixed(4)}°, ${finalLon.toFixed(4)}°<br/>
+                <strong>PM2.5:</strong> ${data.pollutants?.pm25 ?? "--"} µg/m³<br/>
+                <strong>Inversion:</strong> ${data.thermal_inversion_active ? "⚠️ Trapping Active" : "✅ Dispersed"}<br/>
+                <strong>Telemetry:</strong> ${data.source || "WAQI Ground Station"}
+              </div>
+              <a href="/agent" style="display: block; margin-top: 8px; padding: 4px 10px; background: #06b6d4; color: #020617; font-weight: 700; font-size: 11px; text-align: center; border-radius: 6px; text-decoration: none;">
+                Launch Atmos Agent Defense →
+              </a>
+            </div>
+          `;
+          markerRef.current.bindPopup(popupContent).openPopup();
         }
       } catch (err) {
         console.error("Failed to load map telemetry:", err);
@@ -165,14 +268,25 @@ export default function AtmosphericMap({
       if (typeof window === "undefined" || !mapContainerRef.current) return;
       if (mapInstanceRef.current) return;
 
-      const L = await import("leaflet");
+      const leafletModule = await import("leaflet");
+      const L = leafletModule.default || leafletModule;
+      leafletRef.current = L;
       (window as any).L = L;
 
       if (!isMounted || !mapContainerRef.current) return;
 
+      // Determine initial coordinates based on initialCity
+      let startLat = coords.lat;
+      let startLon = coords.lon;
+      const initialMatch = GLOBAL_CITY_COORDINATES[initialCity.trim().toLowerCase()];
+      if (initialMatch) {
+        startLat = initialMatch[0];
+        startLon = initialMatch[1];
+      }
+
       const map = L.map(mapContainerRef.current, {
-        center: [coords.lat, coords.lon],
-        zoom: 10,
+        center: [startLat, startLon],
+        zoom: 11,
         zoomControl: true,
       });
 
@@ -197,7 +311,7 @@ export default function AtmosphericMap({
       }
 
       // Pointer marker
-      markerRef.current = L.marker([coords.lat, coords.lon], {
+      markerRef.current = L.marker([startLat, startLon], {
         icon: createPointerIcon(120, L),
       }).addTo(map);
 
@@ -209,8 +323,15 @@ export default function AtmosphericMap({
 
       mapInstanceRef.current = map;
 
+      // Invalidate size after initial layout render
+      setTimeout(() => {
+        if (mapInstanceRef.current) {
+          mapInstanceRef.current.invalidateSize();
+        }
+      }, 250);
+
       // Initial data fetch
-      updateLocationTelemetry(initialCity, coords.lat, coords.lon);
+      updateLocationTelemetry(initialCity, startLat, startLon);
     }
 
     initMap();
@@ -224,6 +345,23 @@ export default function AtmosphericMap({
     };
   }, []);
 
+  // Sync when initialCity prop changes
+  useEffect(() => {
+    if (initialCity && initialCity !== activeCity) {
+      setSearchInput(initialCity);
+      updateLocationTelemetry(initialCity);
+    }
+  }, [initialCity]);
+
+  // Recalculate size when container becomes visible
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.invalidateSize();
+      }
+    }, 200);
+    return () => clearTimeout(timer);
+  }, [activeCity]);
 
   // Toggle WAQI Heatmap Layer
   useEffect(() => {
@@ -287,7 +425,7 @@ export default function AtmosphericMap({
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
-                placeholder="Search any global city, e.g. Delhi, New York, Tokyo..."
+                placeholder="Search any global city, e.g. Bangalore, Chennai, Kolkata, Delhi..."
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl text-sm bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-transparent transition shadow-inner"
               />
             </div>
