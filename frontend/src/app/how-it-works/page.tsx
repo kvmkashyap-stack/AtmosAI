@@ -1,3 +1,5 @@
+"use client";
+
 import React from "react";
 import Link from "next/link";
 import { Sparkles, Radio, Users, Cpu, Activity, ArrowRight } from "lucide-react";
