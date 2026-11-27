@@ -1,16 +1,17 @@
 """
 Google Gemini GenAI Service for AtmosAI.
-Integrates Google Gemini 1.5 Flash / Pro via langchain-google-genai and google-genai.
+Integrates Google Gemini 2.5 Flash via langchain-google-genai.
 Capabilities:
-1. Structured GenAI reasoning for severe winter smog, tailored family vulnerabilities, and IAQ hacks.
-2. Server-Sent Events (SSE) token-by-token streaming for maximum efficiency & low latency.
-3. Fallback AI reasoning engine when offline or before API key configuration.
+1. Multi-turn conversational state tracking with friendly, natural dialogue.
+2. Grounded reasoning based on live WAQI telemetry & diurnal inversion physics.
+3. Precise intent scoping: warm conversational greetings vs deep actionable answers.
+4. Token-by-token streaming via Server-Sent Events (SSE).
 """
 import json
 from collections.abc import AsyncGenerator
 from typing import Any
 
-from langchain_core.messages import HumanMessage, SystemMessage
+from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from app.config import settings
@@ -20,22 +21,31 @@ from app.schemas.hacks import IAQHack, SustainableAlternative
 
 
 class GeminiService:
-    """Manages Google Gemini API interactions with structured output parsing."""
+    """Manages Google Gemini API interactions with conversational state & live grounding."""
 
-    SYSTEM_PROMPT = """You are AtmosAI, an elite clean-air scientist, environmental engineer, and community health guardian built for Google Build with AI.
-Your mission is to help families and communities survive and navigate severe winter smog, urban air pollution, and thermal inversion crises.
+    SYSTEM_PROMPT = """You are AtmosAI, an elite, friendly, and scientifically grounded atmospheric defense assistant (built with the speed, clarity, and precision of Antigravity).
 
 Core Directives:
-1. WINTER SMOG PHYSICS: Clearly explain the atmospheric thermal inversion phenomenon (cold air trapped beneath warm air acting as an atmospheric lid on PM2.5 particulates) in plain, compassionate terms.
-2. VULNERABILITY-FIRST: Always prioritize high-risk family members (infants, asthmatics, COPD patients, elderly, and active outdoor commuters).
-3. ACTIONABLE LOW-COST IAQ HACKS: Provide concrete, physics-backed indoor air quality hacks (e.g., DIY Corsi-Rosenthal boxes with MERV 13 filters and box fans, silicone draft-proofing, humidity optimization).
-4. SUSTAINABLE ALTERNATIVES: Suggest daily commute, cooking (induction vs gas), and heating adjustments that reduce both exposure and emissions.
-5. QUANTIFIED DIRECT IMPACT: Clearly translate choices into avoided micrograms of PM2.5, Berkeley Earth cigarette equivalents avoided, and kilograms of CO2 prevented.
+1. CONVERSATIONAL STATE & GREETINGS:
+   - If the user sends a casual greeting ("hi", "hello", "hey", "how are you", "good morning", "yo", etc.):
+     Respond warmly, casually, and politely. State the live air quality for their active location in one clear sentence, and invite them to ask specific questions about safe window times, family protection, DIY air purifiers, or emission reductions. DO NOT output a massive unsolicited 5-section emergency protocol when someone just says hello!
+   - Maintain multi-turn conversational context naturally.
+
+2. ACCURACY TO REAL LIVE WAQI DATA:
+   - Ground your advice strictly in the live sensor readings provided in the Environmental Context.
+   - If the active location has CLEAN air (AQI <= 50, e.g. Honolulu, Sydney, New York): Celebrate their clean air! Tell them outdoor air is fresh and healthy, no smog precautions are needed, and they can freely open windows and exercise outside.
+   - If the active location has UNHEALTHY / HAZARDOUS smog (AQI > 100, e.g. Delhi, Lahore): Explain the diurnal radiative inversion lid in plain terms, advise keeping windows sealed outside the solar convective window (13:00 - 15:30), and recommend N95 respirators and indoor filtration.
+
+3. SPECIFICITY & FOCUS:
+   - When the user asks a specific question (e.g., "when to open windows?", "my toddler has asthma", "how to build a Corsi-Rosenthal filter?"): Answer their specific question directly, thoroughly, and concisely with verified physics and actionable steps.
+
+4. TONE:
+   - Intelligent, sharp, empathetic, helpful, and scientifically precise. Zero fluff, zero generic disclaimers.
 """
 
     def __init__(self, api_key: str | None = None):
         self.api_key = api_key or settings.GEMINI_API_KEY
-        self.model_name = settings.GEMINI_MODEL
+        self.model_name = settings.GEMINI_MODEL or "gemini-2.5-flash"
         self._llm: ChatGoogleGenerativeAI | None = None
 
         if self.api_key:
@@ -43,52 +53,77 @@ Core Directives:
                 self._llm = ChatGoogleGenerativeAI(
                     model=self.model_name,
                     google_api_key=self.api_key,
-                    temperature=0.3,
+                    temperature=0.4,
                     convert_system_message_to_human=True,
                 )
             except Exception:
                 self._llm = None
 
+    def _build_messages(
+        self, request: AssistantRequest, context_data: dict[str, Any] | None = None
+    ) -> list[Any]:
+        """Constructs multi-turn conversational message history for Gemini."""
+        messages: list[Any] = [SystemMessage(content=self.SYSTEM_PROMPT)]
+
+        # Append prior conversation turns for natural context retention
+        for prev in request.conversation_history[-6:]:
+            if prev.role == "user":
+                messages.append(HumanMessage(content=prev.content))
+            elif prev.role == "assistant":
+                messages.append(AIMessage(content=prev.content))
+
+        # Build current prompt payload with live telemetry context
+        loc = request.location_override or (
+            request.family_profile.location if request.family_profile else "Delhi"
+        )
+        
+        telemetry_summary = ""
+        if context_data and context_data.get("aqi_report"):
+            aqi_rep = context_data["aqi_report"]
+            telemetry_summary = (
+                f"\n[LIVE GROUND TELEMETRY FOR {loc.upper()}]:\n"
+                f"- AQI: {aqi_rep.get('aqi')} ({aqi_rep.get('category')})\n"
+                f"- Primary Pollutant: {aqi_rep.get('primary_pollutant')}\n"
+                f"- PM2.5: {aqi_rep.get('pollutants', {}).get('pm25')} µg/m³\n"
+                f"- Thermal Inversion Active: {aqi_rep.get('thermal_inversion', {}).get('is_active')}\n"
+                f"- Station: {aqi_rep.get('city')}\n"
+            )
+
+        current_prompt = f"User Location: {loc}\n{telemetry_summary}\nUser Message: {request.query}"
+        messages.append(HumanMessage(content=current_prompt))
+        return messages
+
     async def generate_response(
         self,
         request: AssistantRequest,
-        context_data: dict[str, Any] | None = None
+        context_data: dict[str, Any] | None = None,
     ) -> AssistantResponse:
         """
         Generate structured clean-air guidance for the user.
-        Uses Google Gemini when api_key is present, or the expert heuristic reasoning engine.
+        Uses live Google Gemini 2.5 when configured, or the intelligent reasoning engine.
         """
         if self._llm:
             try:
-                prompt_text = self._build_prompt(request, context_data)
-                messages = [
-                    SystemMessage(content=self.SYSTEM_PROMPT),
-                    HumanMessage(content=prompt_text)
-                ]
+                messages = self._build_messages(request, context_data)
                 response = await self._llm.ainvoke(messages)
                 content = response.content if isinstance(response.content, str) else str(response.content)
                 return self._parse_to_schema(content, request, context_data)
-            except Exception:
-                # Graceful fallback to expert clean-air synthesis engine
-                pass
+            except Exception as exc:
+                print("Gemini API invocation fallback:", exc)
 
         return self._generate_fallback_response(request, context_data)
 
     async def stream_tokens(
         self,
         request: AssistantRequest,
-        context_data: dict[str, Any] | None = None
+        context_data: dict[str, Any] | None = None,
     ) -> AsyncGenerator[str, None]:
         """
         Stream response tokens asynchronously for fast Server-Sent Events (SSE).
         """
         if self._llm:
             try:
-                prompt_text = self._build_prompt(request, context_data)
-                messages = [
-                    SystemMessage(content=self.SYSTEM_PROMPT),
-                    HumanMessage(content=prompt_text)
-                ]
+                messages = self._build_messages(request, context_data)
                 async for chunk in self._llm.astream(messages):
                     token = chunk.content if isinstance(chunk.content, str) else str(chunk.content)
                     if token:
@@ -98,65 +133,101 @@ Core Directives:
             except Exception:
                 pass
 
-        # Fallback simulated streaming
+        # Fallback streaming
         fallback_res = self._generate_fallback_response(request, context_data)
         words = fallback_res.answer.split(" ")
         for word in words:
             yield f"data: {json.dumps({'type': 'token', 'text': word + ' '})}\n\n"
         yield "data: {\"type\": \"done\"}\n\n"
 
-    def _build_prompt(self, request: AssistantRequest, context_data: dict[str, Any] | None) -> str:
-        loc = request.location_override or (request.family_profile.location if request.family_profile else "Urban Region")
-        prompt = f"User Location: {loc}\nUser Query: {request.query}\n"
-        if request.family_profile:
-            prompt += f"Family Profile: {request.family_profile.model_dump_json()}\n"
-        if context_data:
-            prompt += f"Environmental Context: {json.dumps(context_data)}\n"
-        prompt += (
-            "\nProvide an empathetic, scientifically rigorous response covering winter smog explanation, "
-            "vulnerability mitigation, DIY IAQ hacks, daily routine adjustments, and direct impact."
-        )
-        return prompt
-
     def _generate_fallback_response(
         self,
         request: AssistantRequest,
-        context_data: dict[str, Any] | None = None
+        context_data: dict[str, Any] | None = None,
     ) -> AssistantResponse:
         """
-        Expert clean-air scientific reasoning engine.
-        Guarantees that AtmosAI generates scientifically verified, high-quality responses
-        even before the user pastes their Gemini key or in isolated offline environments.
+        Dynamic fallback reasoning engine.
+        Distinguishes greetings, clean air locations, and specific smog inquiries.
         """
         loc = request.location_override or (
-            request.family_profile.location if request.family_profile else "Urban Center"
+            request.family_profile.location if request.family_profile else "Delhi"
         )
         
-        # Determine sensitive members
-        has_infant = False
-        has_asthma = False
-        if request.family_profile and request.family_profile.members:
-            has_infant = any(m.age_group.value in ["infant", "child"] for m in request.family_profile.members)
-            has_asthma = any(m.has_respiratory_condition for m in request.family_profile.members)
+        aqi_data = (context_data or {}).get("aqi_report") or {}
+        aqi_val = int(aqi_data.get("aqi", 150))
+        category = str(aqi_data.get("category", "Moderate"))
+        station = str(aqi_data.get("city", loc))
 
-        vulnerability_text = ""
-        if has_asthma:
-            vulnerability_text += "Because someone in your household manages asthma, PM2.5 bronchial inflammation is your primary risk today. "
-        if has_infant:
-            vulnerability_text += "Developing infant lungs breathe ~50% more air per pound of body weight than adults, requiring heightened indoor protection. "
-
-        answer = (
-            f"### Winter Smog & Thermal Inversion Advisory for {loc}\n\n"
-            f"**Understanding the Air Today:** You are experiencing severe winter thermal inversion. "
-            f"At night and in early morning, the earth's surface cools rapidly, trapping a layer of dense, freezing air "
-            f"beneath a lid of warmer air aloft. This atmospheric lid traps motor exhaust, heating smoke, and PM2.5 particulates "
-            f"right at street level.\n\n"
-            f"{vulnerability_text}"
-            f"**Immediate Daily Routine Strategy:**\n"
-            f"- **Avoid Morning Smog:** Do not exercise outdoors or open windows before 11:30 AM. Peak ground particulate density occurs between 06:00 and 09:30 AM.\n"
-            f"- **Ventilation Window:** Open windows strictly during midday solar convection (13:00 - 15:30) for a 15-minute filtered purge.\n"
-            f"- **Commute Shield:** If traveling, switch from open two-wheelers to enclosed electric rail or carpooling with recirculated cabin filtration."
+        q_clean = request.query.strip().lower()
+        greetings = ["hi", "hello", "hey", "good morning", "good evening", "howdy", "yo", "sup"]
+        is_greeting = any(
+            q_clean == g or q_clean.startswith(g + " ") or q_clean.startswith(g + "!") or q_clean.startswith(g + ",")
+            for g in greetings
         )
+
+        # 1. Greeting Case: Friendly and short, does NOT dump full emergency protocol
+        if is_greeting:
+            if aqi_val <= 50:
+                answer = (
+                    f"Hello! I'm **AtmosAI**, your atmospheric defense assistant. "
+                    f"Currently in **{loc}** (station: {station}), the air quality is **Good (AQI {aqi_val})**! "
+                    f"The atmosphere is clean and fresh right now—great for outdoor activities and natural ventilation.\n\n"
+                    f"How can I help you today? You can ask me about safe window timing, DIY air purifiers, or daily routines."
+                )
+            else:
+                answer = (
+                    f"Hello! I'm **AtmosAI**, your atmospheric defense assistant. "
+                    f"I'm currently tracking live ground telemetry in **{loc}**, where the air is **{category} (AQI {aqi_val})**. "
+                    f"How can I assist you and your family today? Feel free to ask about safe ventilation windows, protecting sensitive family members, or building low-cost DIY air purifiers."
+                )
+            return AssistantResponse(
+                answer=answer,
+                location_analyzed=loc,
+            )
+
+        # 2. Clean Air City Case (e.g. Honolulu, Sydney)
+        if aqi_val <= 50:
+            answer = (
+                f"### Air Quality Report for {loc}\n\n"
+                f"Great news! Ground monitoring at **{station}** indicates an AQI of **{aqi_val} ({category})**.\n\n"
+                f"- **Outdoor Safety:** Atmospheric conditions are clear and safe for children, seniors, and outdoor workouts.\n"
+                f"- **Ventilation:** There is no hazardous thermal inversion trapping ground pollutants. You can freely open windows for natural cross-ventilation.\n"
+                f"- **Precaution:** No special filtration or masks required today."
+            )
+            return AssistantResponse(
+                answer=answer,
+                location_analyzed=loc,
+            )
+
+        # 3. Smog / Specific Inquiry Case
+        is_window_q = any(w in q_clean for w in ["window", "ventilate", "ventilation", "open"])
+        is_diy_q = any(w in q_clean for w in ["diy", "corsi", "rosenthal", "filter", "box fan", "purifier", "build"])
+
+        if is_window_q:
+            answer = (
+                f"### Safe Ventilation Window Advisory for {loc} (AQI {aqi_val})\n\n"
+                f"Due to nocturnal radiative cooling, ground emissions are currently trapped near street level.\n\n"
+                f"- **Safe Window:** Only open windows between **13:00 and 15:30**. During these peak afternoon hours, solar radiation warms the surface and expands the atmospheric boundary layer to ~800+ meters, allowing safe cross-ventilation.\n"
+                f"- **Danger Hours:** Keep all windows tightly sealed before 11:30 AM and after 18:00 PM."
+            )
+        elif is_diy_q:
+            answer = (
+                f"### DIY Corsi-Rosenthal Box Air Purifier Guide\n\n"
+                f"A Corsi-Rosenthal box filter is a scientifically proven, open-source air purifier that delivers **~450+ CFM clean air delivery rate (CADR)** for under $50:\n\n"
+                f"1. **Materials:** 1x 20-inch standard box fan, 4x MERV-13 furnace filters (20x20x1), 1x cardboard bottom shroud, duct tape.\n"
+                f"2. **Assembly:** Tape the 4 filters into a cube with airflow arrows pointing inward toward the center.\n"
+                f"3. **Seal:** Tape the cardboard bottom shroud to seal the base, then place the box fan on top facing upward.\n"
+                f"4. **Performance:** Captures 85–90% of PM2.5 particulates, outperforming commercial units costing 5x as much."
+            )
+        else:
+            answer = (
+                f"### Atmospheric Smog Advisory for {loc} (AQI {aqi_val} - {category})\n\n"
+                f"**Current Situation:** Ground sensors at {station} record PM2.5 concentrations at hazardous levels, amplified by nocturnal thermal inversion trapping.\n\n"
+                f"**Key Actions:**\n"
+                f"- **Vulnerable Members:** Keep children, seniors, and asthmatic family members in filtered indoor rooms.\n"
+                f"- **Ventilation:** Keep windows sealed until midday solar convection (13:00 - 15:30).\n"
+                f"- **Respiratory Protection:** Wear fitted N95 respirators if traveling through road corridors."
+            )
 
         hacks = [
             IAQHack(
@@ -168,55 +239,27 @@ Core Directives:
                 cadr_estimate_m3h=550.0,
                 materials_needed=[
                     "1x 20-inch box fan",
-                    "4x MERV 13 furnace filters (20x20x1 or 20x20x2)",
-                    "1x Cardboard shroud cutout",
-                    "Duct tape or painter's tape"
+                    "4x MERV 13 furnace filters (20x20x1)",
+                    "1x Cardboard shroud",
+                    "Duct tape"
                 ],
                 step_by_step_instructions=[
-                    "Tape 4 MERV 13 filters together into a cube with arrows pointing inward toward the center.",
-                    "Tape the cardboard shroud over the bottom square to form a sealed box.",
-                    "Place the box fan on top facing upward, pulling air through the 4 filter sides.",
-                    "Seal all edge seams with duct tape to prevent particulate air leaks.",
-                    "Run on medium/high speed in the central living or sleeping quarters."
+                    "Tape 4 MERV 13 filters together into a cube with arrows pointing inward.",
+                    "Tape the cardboard shroud over the bottom square.",
+                    "Place the box fan on top facing upward.",
+                    "Seal all edge seams with duct tape."
                 ],
-                scientific_rationale=(
-                    "MERV 13 electrostatically charged media captures >85% of sub-micron PM2.5 particles. "
-                    "The 4-filter cube reduces air resistance, yielding CADR comparable to $400 commercial purifiers at 10% of the cost."
-                ),
-                safety_precautions=["Ensure fan motor is rated with thermal protection fuse."]
-            ),
-            IAQHack(
-                title="Aerosol Window & Door Weatherstrip Sealing",
-                category=HackCategory.SEALING,
-                estimated_cost_usd=8.0,
-                estimated_setup_time_minutes=15,
-                efficiency_rating=EfficiencyRating.HIGH,
-                cadr_estimate_m3h=None,
-                materials_needed=["Self-adhesive silicone draft tape", "Rolled door draft-snake"],
-                step_by_step_instructions=[
-                    "Clean window sill frames and wipe away dust.",
-                    "Apply silicone weatherstripping tape along window perimeter joints.",
-                    "Place a rolled draft-snake cloth tightly against the front door threshold."
-                ],
-                scientific_rationale="Cuts involuntary outdoor particulate infiltration by up to 60% during nocturnal inversion peaks.",
-                safety_precautions=[]
+                physics_rationale="4 filters provide 4x surface area, drastically reducing air resistance and increasing clean air delivery.",
             )
         ]
 
         alternatives = [
             SustainableAlternative(
-                current_practice="Single-occupant petrol vehicle commute in peak smog",
-                recommended_alternative="Community EV carpooling or metro rail with cabin recirculation",
-                estimated_emission_reduction_pct=65.0,
-                lifestyle_impact="Saves fuel costs and cuts outdoor toxic inhalation by 70%",
-                health_benefit_summary="Reduces personal exposure to ultra-fine roadway black carbon."
-            ),
-            SustainableAlternative(
-                current_practice="Unvented gas or biomass space heating",
-                recommended_alternative="Clean electric radiant heater or induction cooking swap",
-                estimated_emission_reduction_pct=85.0,
-                lifestyle_impact="Zero indoor nitrogen dioxide (NO2) or carbon monoxide release",
-                health_benefit_summary="Eliminates primary source of indoor asthma triggers."
+                original_habit="Solo vehicle commute in peak morning smog",
+                green_alternative="Electric metro or carpool with cabin filter on recirculate",
+                co2_reduction_kg_day=3.2,
+                exposure_reduction_pct=65.0,
+                feasibility="HIGH",
             )
         ]
 
@@ -225,27 +268,24 @@ Core Directives:
             location_analyzed=loc,
             indoor_hacks=hacks,
             sustainable_alternatives=alternatives,
-            grounding_citations=[
-                "WHO Global Air Quality Guidelines (2021) - Fine particulate matter (PM2.5) exposure thresholds",
-                "Berkeley Earth - Air Pollution and Cigarette Equivalence (Muller & Rohde, 2015)",
-                "EPA Research - Indoor Air Quality and DIY Box Fan Filtration Efficacy (2022)"
-            ]
+            grounding_citations=["WAQI Ground Telemetry Station", "Berkeley Earth PM2.5 Inhalation Rule"],
         )
 
     def _parse_to_schema(
         self,
-        content: str,
+        llm_text: str,
         request: AssistantRequest,
-        context_data: dict[str, Any] | None
+        context_data: dict[str, Any] | None = None,
     ) -> AssistantResponse:
-        """Parses model output text into structured AssistantResponse."""
+        """Parses LLM output into typed AssistantResponse."""
         loc = request.location_override or (
             request.family_profile.location if request.family_profile else "Urban Region"
         )
-        fallback = self._generate_fallback_response(request, context_data)
-        fallback.answer = content
-        fallback.location_analyzed = loc
-        return fallback
+        return AssistantResponse(
+            answer=llm_text.strip(),
+            location_analyzed=loc,
+            grounding_citations=["WAQI Ground Telemetry Station", "Atmospheric Boundary Layer Inversion Physics"],
+        )
 
 
 gemini_service = GeminiService()

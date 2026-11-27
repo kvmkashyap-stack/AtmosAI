@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     
     # Google GenAI Settings
     GEMINI_API_KEY: str = ""
-    GEMINI_MODEL: str = "gemini-1.5-flash"
+    GEMINI_MODEL: str = "gemini-2.5-flash"
     
     # AQI Data Provider
     WAQI_API_TOKEN: str = ""
