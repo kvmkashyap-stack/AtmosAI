@@ -18,6 +18,7 @@ def impact_quantifier_node(state: AtmosGraphState) -> dict[str, Any]:
     - Avoided commute and clean cooking shifts
     """
     location = state.get("location", "Urban Region")
+    tool_traces = list(state.get("tool_executions", []))
     aqi_data = state.get("aqi_report") or {}
     pollutants = aqi_data.get("pollutants", {})
     current_pm25 = float(pollutants.get("pm25", 160.0))
@@ -39,7 +40,17 @@ def impact_quantifier_node(state: AtmosGraphState) -> dict[str, Any]:
     )
 
     impact_resp = impact_service.calculate_impact(request)
+    metrics = impact_resp.metrics
+
+    tool_traces.append({
+        "tool_name": "calculate_berkeley_pulmonary_impact",
+        "inputs": {"pm25_ugm3": current_pm25, "protected_hours": 10.0, "family_members": members_count},
+        "output_summary": f"PM2.5 Blocked: {metrics.pm25_averted_ug} µg, Cigarettes Avoided: {metrics.cigarette_equivalents_averted} cigs, CO2 Saved: {metrics.daily_co2_reduction_kg} kg",
+        "status": "success",
+        "source": "berkeley_earth_dose_formula",
+    })
 
     return {
         "impact_metrics": impact_resp.model_dump(),
+        "tool_executions": tool_traces,
     }

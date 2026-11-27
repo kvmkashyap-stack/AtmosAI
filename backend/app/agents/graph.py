@@ -57,6 +57,7 @@ async def run_atmos_agent_workflow(request: AssistantRequest) -> AssistantRespon
         ),
         "chat_history": [msg.model_dump() for msg in request.conversation_history],
         "family_profile": request.family_profile.model_dump() if request.family_profile else None,
+        "tool_executions": [],
         "suggested_routines": [],
         "iaq_hacks": [],
         "sustainable_alternatives": [],

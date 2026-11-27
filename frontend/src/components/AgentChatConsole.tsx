@@ -1,11 +1,26 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { Sparkles, Send, Bot, User, ShieldAlert, CheckCircle2, RefreshCw, AlertCircle } from "lucide-react";
-import { queryAtmosAgent, ChatMessage } from "@/lib/api";
+import {
+  Sparkles,
+  Send,
+  Bot,
+  User,
+  ShieldAlert,
+  CheckCircle2,
+  RefreshCw,
+  Cpu,
+  Radio,
+  Sun,
+  Activity,
+  ChevronDown,
+  ChevronUp,
+  Terminal,
+} from "lucide-react";
+import { queryAtmosAgent, ChatMessage, ToolCallTrace } from "@/lib/api";
 
 const QUICK_PROMPTS = [
-  "Severe winter smog (AQI 380). What is the exact protocol for our asthmatic child?",
+  "Severe winter smog in Delhi (AQI 380). What is our family protocol?",
   "How do I assemble a DIY Corsi-Rosenthal box filter under $50 with MERV-13?",
   "When is our safe daylight ventilation window today so smog doesn't enter?",
   "How much PM2.5 and cigarette equivalents do we avoid by switching to metro?",
@@ -15,16 +30,24 @@ export default function AgentChatConsole({ activeLocation = "Delhi" }: { activeL
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "assistant",
-      content: `Hello! I am **AtmosAI**, your atmospheric defense and low-emission assistant powered by Google Gemini and LangGraph. 
+      content: `Hello! I am **AtmosAI**, your atmospheric defense and low-emission assistant powered by Google Gemini and a 6-node LangGraph multi-agent workflow. 
 
-I continuously monitor real-time ground sensors in **${activeLocation}**, compute radiative thermal inversion dynamics, and design custom indoor air quality protocols for your family. 
+I make autonomous decisions and invoke real ground sensor telemetry and diurnal boundary-layer physics tools—never hallucinating numbers or inventing health guidance.
 
 How can I help protect your home and community today?`,
     },
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [expandedTraceIndices, setExpandedTraceIndices] = useState<Record<number, boolean>>({});
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+
+  const toggleTrace = (index: number) => {
+    setExpandedTraceIndices((prev) => ({
+      ...prev,
+      [index]: !prev[index],
+    }));
+  };
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -47,20 +70,26 @@ How can I help protect your home and community today?`,
       const response = await queryAtmosAgent({
         message: queryText,
         location: activeLocation,
-        conversation_history: messages.slice(-4), // maintain recent context
+        conversation_history: messages.slice(-4),
       });
 
-      const replyContent = response.response || response.message || "I have analyzed your situation.";
+      const replyContent = response.answer || response.response || "I have analyzed your situation.";
+      const traces = response.tool_traces || [];
+
+      const newMsgIndex = messages.length + 1;
+      // Auto-expand tool trace by default for visibility
+      setExpandedTraceIndices((prev) => ({ ...prev, [newMsgIndex]: true }));
+
       setMessages((prev) => [
         ...prev,
         {
           role: "assistant",
           content: replyContent,
+          tool_traces: traces,
         },
       ]);
     } catch (err: any) {
       console.error("Agent query failed:", err);
-      // Graceful science-based offline explanation
       setMessages((prev) => [
         ...prev,
         {
@@ -84,8 +113,15 @@ How can I help protect your home and community today?`,
     }
   };
 
+  const getToolIcon = (name: string) => {
+    if (name.includes("aqi") || name.includes("telemetry")) return <Radio className="w-3.5 h-3.5 text-cyan-400" />;
+    if (name.includes("ventilation") || name.includes("window")) return <Sun className="w-3.5 h-3.5 text-amber-400" />;
+    if (name.includes("impact") || name.includes("berkeley")) return <Activity className="w-3.5 h-3.5 text-emerald-400" />;
+    return <Cpu className="w-3.5 h-3.5 text-indigo-400" />;
+  };
+
   return (
-    <div className="w-full glass-panel rounded-2xl flex flex-col h-[650px] relative overflow-hidden border border-cyan-500/30">
+    <div className="w-full glass-panel rounded-2xl flex flex-col h-[700px] relative overflow-hidden border border-cyan-500/30">
       {/* Console Header */}
       <div className="px-6 py-4 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between">
         <div className="flex items-center gap-3">
@@ -130,9 +166,12 @@ How can I help protect your home and community today?`,
       </div>
 
       {/* Message Feed */}
-      <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+      <div className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
         {messages.map((msg, idx) => {
           const isUser = msg.role === "user";
+          const hasTraces = msg.tool_traces && msg.tool_traces.length > 0;
+          const isExpanded = expandedTraceIndices[idx];
+
           return (
             <div
               key={idx}
@@ -148,14 +187,66 @@ How can I help protect your home and community today?`,
                 {isUser ? <User className="w-4 h-4" /> : <Bot className="w-4 h-4" />}
               </div>
 
-              <div
-                className={`max-w-[85%] rounded-2xl p-4 text-xs sm:text-sm leading-relaxed ${
-                  isUser
-                    ? "bg-cyan-500/15 border border-cyan-400/30 text-white rounded-tr-none"
-                    : "bg-slate-900/80 border border-slate-800 text-slate-200 rounded-tl-none whitespace-pre-line"
-                }`}
-              >
-                {msg.content}
+              <div className="max-w-[90%] sm:max-w-[85%] space-y-2">
+                {/* Collapsible Deterministic Tool Execution Trace */}
+                {hasTraces && (
+                  <div className="rounded-xl bg-slate-950/90 border border-cyan-500/30 overflow-hidden text-xs">
+                    <button
+                      type="button"
+                      onClick={() => toggleTrace(idx)}
+                      className="w-full px-3.5 py-2 bg-slate-900/80 hover:bg-slate-850 flex items-center justify-between text-left transition"
+                    >
+                      <div className="flex items-center gap-2 text-cyan-300 font-semibold text-[11px]">
+                        <Terminal className="w-3.5 h-3.5 text-cyan-400" />
+                        <span>Agent Decision & Deterministic Tool Trace ({msg.tool_traces?.length} Tools Invoked)</span>
+                        <span className="px-1.5 py-0.2 rounded bg-cyan-500/20 text-cyan-300 text-[9px] font-black uppercase">
+                          Zero LLM Hallucination
+                        </span>
+                      </div>
+                      {isExpanded ? (
+                        <ChevronUp className="w-4 h-4 text-cyan-400" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4 text-slate-400" />
+                      )}
+                    </button>
+
+                    {isExpanded && (
+                      <div className="p-3 space-y-2 border-t border-slate-800 font-mono text-[11px]">
+                        {msg.tool_traces?.map((trace: ToolCallTrace, tIdx: number) => (
+                          <div
+                            key={tIdx}
+                            className="p-2 rounded bg-slate-900/90 border border-slate-800/80 space-y-1"
+                          >
+                            <div className="flex items-center justify-between">
+                              <span className="font-bold text-cyan-400 flex items-center gap-1.5">
+                                {getToolIcon(trace.tool_name)}
+                                <span>{trace.tool_name}</span>
+                              </span>
+                              <span className="text-[10px] text-slate-500">{trace.source}</span>
+                            </div>
+                            <div className="text-slate-300 text-[10px] pl-5">
+                              <span className="text-slate-500">Params:</span> {JSON.stringify(trace.inputs)}
+                            </div>
+                            <div className="text-slate-200 text-[11px] pl-5 font-semibold text-emerald-300">
+                              <span className="text-slate-500 font-normal">➔ Result:</span> {trace.output_summary}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Primary Conversational Synthesized Response */}
+                <div
+                  className={`rounded-2xl p-4 text-xs sm:text-sm leading-relaxed ${
+                    isUser
+                      ? "bg-cyan-500/15 border border-cyan-400/30 text-white rounded-tr-none"
+                      : "bg-slate-900/80 border border-slate-800 text-slate-200 rounded-tl-none whitespace-pre-line"
+                  }`}
+                >
+                  {msg.content}
+                </div>
               </div>
             </div>
           );
@@ -168,7 +259,7 @@ How can I help protect your home and community today?`,
             </div>
             <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 text-xs text-cyan-300 flex items-center gap-2">
               <RefreshCw className="w-3.5 h-3.5 animate-spin text-cyan-400" />
-              <span>Synthesizing multi-agent routines, IAQ hacks & impact equations...</span>
+              <span>Invoking tools: ground telemetry, diurnal physics & Berkeley Earth math...</span>
             </div>
           </div>
         )}

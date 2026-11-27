@@ -52,9 +52,28 @@ export interface ImpactResponse {
   };
 }
 
+export interface ToolCallTrace {
+  tool_name: string;
+  inputs: Record<string, any>;
+  output_summary: string;
+  status: string;
+  source: string;
+}
+
+export interface AssistantResponse {
+  answer: string;
+  location_analyzed: string;
+  tool_traces?: ToolCallTrace[];
+  aqi_snapshot?: any;
+  vulnerability_summary?: any;
+  recommended_ventilation?: any;
+  quantified_impact?: any;
+}
+
 export interface ChatMessage {
   role: "user" | "assistant" | "system";
   content: string;
+  tool_traces?: ToolCallTrace[];
 }
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1";

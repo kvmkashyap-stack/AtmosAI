@@ -21,7 +21,8 @@ class AtmosGraphState(TypedDict, total=False):
     chat_history: list[dict[str, str]]
     family_profile: dict[str, Any] | None
     
-    # Node telemetry & generated outputs
+    # Telemetry & generated outputs
+    tool_executions: list[dict[str, Any]]
     aqi_report: dict[str, Any] | None
     thermal_inversion_active: bool
     vulnerability_summary: dict[str, Any] | None

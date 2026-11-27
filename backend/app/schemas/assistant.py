@@ -11,6 +11,14 @@ from app.schemas.hacks import IAQHack, SustainableAlternative
 from app.schemas.impact import ImpactMetrics
 
 
+class ToolCallTrace(BaseModel):
+    tool_name: str = Field(..., description="Deterministic tool or API function executed")
+    inputs: dict = Field(default_factory=dict, description="Exact parameters passed to tool")
+    output_summary: str = Field(..., description="Deterministic result returned to agent")
+    status: str = Field(default="success", description="Execution status")
+    source: str = Field(default="deterministic_python", description="Telemetry or formula source")
+
+
 class ChatMessage(BaseModel):
     role: str = Field(..., pattern="^(user|assistant|system)$", description="Role of the message sender")
     content: str = Field(..., min_length=1, description="Message text content")
@@ -26,6 +34,9 @@ class AssistantRequest(BaseModel):
 class AssistantResponse(BaseModel):
     answer: str = Field(..., min_length=1, description="Empathetic, clear, scientifically grounded GenAI guidance")
     location_analyzed: str = Field(..., description="Location evaluated for air quality and smog dynamics")
+    tool_traces: list[ToolCallTrace] = Field(
+        default_factory=list, description="Audit trail of exact tools called and deterministic outputs"
+    )
     aqi_snapshot: AQIReportResponse | None = None
     vulnerability_summary: VulnerabilitySummary | None = None
     recommended_ventilation: SafeWindow | None = None

@@ -17,6 +17,7 @@ def family_vulnerability_node(state: AtmosGraphState) -> dict[str, Any]:
     """
     family = state.get("family_profile") or {}
     members: list[dict[str, Any]] = family.get("members", [])
+    tool_traces = list(state.get("tool_executions", []))
     
     high_risk_count = 0
     warnings: list[str] = []
@@ -74,6 +75,15 @@ def family_vulnerability_node(state: AtmosGraphState) -> dict[str, Any]:
         "personalized_warnings": warnings,
     }
 
+    tool_traces.append({
+        "tool_name": "assess_family_vulnerability",
+        "inputs": {"members_evaluated": len(members), "has_purifier": has_purifier},
+        "output_summary": f"Vulnerability Score: {vulnerability_summary['vulnerability_score']}/100, High-Risk Members: {high_risk_count}, Pathway: {primary_pathway}",
+        "status": "success",
+        "source": "deterministic_epidemiological_model",
+    })
+
     return {
         "vulnerability_summary": vulnerability_summary,
+        "tool_executions": tool_traces,
     }

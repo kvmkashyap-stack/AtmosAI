@@ -15,6 +15,7 @@ def routine_optimizer_node(state: AtmosGraphState) -> dict[str, Any]:
     3. Formulates low-emission and low-exposure daily routines.
     """
     location = state.get("location", "Urban Region")
+    tool_traces = list(state.get("tool_executions", []))
     vent_response = aqi_service.compute_ventilation_windows(location)
 
     routines: list[dict[str, Any]] = [
@@ -35,7 +36,17 @@ def routine_optimizer_node(state: AtmosGraphState) -> dict[str, Any]:
         },
     ]
 
+    opt_win = vent_response.optimal_window
+    tool_traces.append({
+        "tool_name": "calculate_daylight_ventilation_window",
+        "inputs": {"city": location, "projected_aqi": opt_win.projected_aqi},
+        "output_summary": f"Safe Window: {opt_win.start_time} - {opt_win.end_time} ({opt_win.rationale[:60]}...)",
+        "status": "success",
+        "source": "diurnal_convective_boundary_layer_physics",
+    })
+
     return {
         "ventilation_window": vent_response.model_dump(),
         "suggested_routines": routines,
+        "tool_executions": tool_traces,
     }

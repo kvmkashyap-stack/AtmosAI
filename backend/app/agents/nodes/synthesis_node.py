@@ -6,7 +6,7 @@ from typing import Any
 
 from app.agents.state import AtmosGraphState
 from app.schemas.aqi import AQIReportResponse, SafeWindow
-from app.schemas.assistant import AssistantRequest, ChatMessage
+from app.schemas.assistant import AssistantRequest, AssistantResponse, ChatMessage, ToolCallTrace
 from app.schemas.family import FamilyProfile
 from app.schemas.hacks import IAQHack, SustainableAlternative
 from app.schemas.impact import ImpactMetrics
@@ -42,9 +42,14 @@ async def response_synthesis_node(state: AtmosGraphState) -> dict[str, Any]:
         "vulnerability_summary": state.get("vulnerability_summary"),
         "ventilation_window": state.get("ventilation_window"),
         "impact_metrics": state.get("impact_metrics"),
+        "tool_executions": state.get("tool_executions", []),
     }
 
     assistant_resp = await gemini_service.generate_response(request, context_data)
+
+    # Attach real deterministic tool executions
+    if state.get("tool_executions"):
+        assistant_resp.tool_traces = [ToolCallTrace(**trace) for trace in state["tool_executions"]]
 
     if state.get("aqi_report"):
         assistant_resp.aqi_snapshot = AQIReportResponse(**state["aqi_report"])
