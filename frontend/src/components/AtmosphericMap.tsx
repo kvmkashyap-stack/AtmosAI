@@ -298,8 +298,8 @@ export default function AtmosphericMap({
       }).addTo(map);
 
       // WAQI Live Heatmap Overlay Tile Layer
-      const aqiTileUrl =
-        "https://tiles.aqicn.org/tiles/usepa-aqi/{z}/{x}/{y}.png?token=cf143a6099557ec607d87a96b17f224de0576a7c";
+      const waqiToken = process.env.NEXT_PUBLIC_WAQI_TOKEN || "cf143a6099557ec607d87a96b17f224de0576a7c";
+      const aqiTileUrl = `https://tiles.aqicn.org/tiles/usepa-aqi/{z}/{x}/{y}.png?token=${waqiToken}`;
       aqiLayerRef.current = L.tileLayer(aqiTileUrl, {
         attribution: '&copy; <a href="https://waqi.info/">WAQI</a>',
         opacity: 0.65,
