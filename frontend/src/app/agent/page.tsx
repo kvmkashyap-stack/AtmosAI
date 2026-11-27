@@ -9,17 +9,19 @@ import {
   Activity,
   Layers,
   Radio,
+  MapPin,
 } from "lucide-react";
 import LiveAQIWidget from "@/components/LiveAQIWidget";
 import AgentChatConsole from "@/components/AgentChatConsole";
 import SafeWindowTimeline from "@/components/SafeWindowTimeline";
 import CorsiRosenthalBuilder from "@/components/CorsiRosenthalBuilder";
 import ImpactCalculator from "@/components/ImpactCalculator";
+import AtmosphericMap from "@/components/AtmosphericMap";
 
 export default function AgentPage() {
   const [activeCity, setActiveCity] = useState("Delhi");
   const [activeAQI, setActiveAQI] = useState<number | null>(null);
-  const [rightPanelTab, setRightPanelTab] = useState<"radar" | "diy" | "impact">("radar");
+  const [rightPanelTab, setRightPanelTab] = useState<"radar" | "map" | "diy" | "impact">("radar");
 
   return (
     <div className="py-6 sm:py-8 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto space-y-6">
@@ -72,6 +74,19 @@ export default function AgentPage() {
 
             <button
               type="button"
+              onClick={() => setRightPanelTab("map")}
+              className={`flex-1 py-1.5 rounded-lg transition flex items-center justify-center gap-1.5 ${
+                rightPanelTab === "map"
+                  ? "bg-white dark:bg-slate-800 text-cyan-600 dark:text-cyan-400 shadow-sm"
+                  : "text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white"
+              }`}
+            >
+              <MapPin className="w-3.5 h-3.5" />
+              <span>Live Map</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setRightPanelTab("diy")}
               className={`flex-1 py-1.5 rounded-lg transition flex items-center justify-center gap-1.5 ${
                 rightPanelTab === "diy"
@@ -109,6 +124,17 @@ export default function AgentPage() {
                 />
                 <SafeWindowTimeline city={activeCity} />
               </>
+            )}
+
+            {rightPanelTab === "map" && (
+              <AtmosphericMap
+                initialCity={activeCity}
+                heightClass="h-[520px]"
+                onSelectCity={(loc, aqi) => {
+                  setActiveCity(loc);
+                  setActiveAQI(aqi);
+                }}
+              />
             )}
 
             {rightPanelTab === "diy" && (

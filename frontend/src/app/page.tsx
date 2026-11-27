@@ -11,6 +11,7 @@ import {
   Sun,
   Activity,
   CheckCircle2,
+  MapPin,
 } from "lucide-react";
 import LiveAQIWidget from "@/components/LiveAQIWidget";
 import SafeWindowTimeline from "@/components/SafeWindowTimeline";
@@ -54,6 +55,14 @@ export default function HomePage() {
             <Sparkles className="w-5 h-5 fill-current" />
             <span>Explore the Agent</span>
             <ArrowRight className="w-4 h-4 ml-1" />
+          </Link>
+
+          <Link
+            href="/map"
+            className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-4 rounded-full text-base font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white bg-white/80 dark:bg-slate-900/80 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-cyan-400/50 transition backdrop-blur-md"
+          >
+            <MapPin className="w-4 h-4 text-cyan-500" />
+            <span>Live Smog Map</span>
           </Link>
 
           <Link

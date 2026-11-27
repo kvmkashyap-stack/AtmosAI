@@ -13,6 +13,7 @@ export default function Navbar() {
 
   const navLinks = [
     { name: "Home", href: "/" },
+    { name: "Live Map", href: "/map" },
     { name: "About", href: "/about" },
     { name: "How It Works", href: "/how-it-works" },
   ];

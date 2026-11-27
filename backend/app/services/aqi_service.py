@@ -32,7 +32,9 @@ class AQIService:
     def __init__(self):
         self._cache: dict[str, tuple[float, AQIReportResponse]] = {}
 
-    def _get_cache_key(self, city: str) -> str:
+    def _get_cache_key(self, city: str, lat: float | None = None, lon: float | None = None) -> str:
+        if lat is not None and lon is not None:
+            return f"geo:{round(lat, 3)},{round(lon, 3)}"
         return city.strip().lower()
 
     async def get_city_aqi(
@@ -43,7 +45,7 @@ class AQIService:
         Checks cache first; if missing or expired, fetches from WAQI API or runs
         the winter atmospheric physics model.
         """
-        cache_key = self._get_cache_key(city)
+        cache_key = self._get_cache_key(city, lat, lon)
         now = time.time()
 
         if cache_key in self._cache:
@@ -54,7 +56,7 @@ class AQIService:
         # Attempt external API query if token is configured
         if settings.WAQI_API_TOKEN:
             try:
-                report = await self._fetch_waqi_api(city)
+                report = await self._fetch_waqi_api(city, lat, lon)
                 self._cache[cache_key] = (now, report)
                 return report
             except Exception:
@@ -66,24 +68,38 @@ class AQIService:
         self._cache[cache_key] = (now, report)
         return report
 
-    async def _fetch_waqi_api(self, city: str) -> AQIReportResponse:
-        """Fetch live telemetry from WAQI API with intelligent search fallback."""
+    async def _fetch_waqi_api(
+        self, city: str, lat: float | None = None, lon: float | None = None
+    ) -> AQIReportResponse:
+        """Fetch live telemetry from WAQI API with geo-lookup and intelligent search fallback."""
         clean_city = city.strip()
         feed_data = None
 
         async with httpx.AsyncClient(timeout=8.0) as client:
-            # Step 1: Direct feed lookup
-            url = f"https://api.waqi.info/feed/{clean_city}/?token={settings.WAQI_API_TOKEN}"
-            try:
-                response = await client.get(url)
-                data = response.json()
-                if data.get("status") == "ok" and isinstance(data.get("data"), dict):
-                    feed_data = data["data"]
-            except Exception:
-                pass
+            # Step 1: If lat and lon are provided, perform direct geo-station lookup
+            if lat is not None and lon is not None:
+                geo_url = f"https://api.waqi.info/feed/geo:{lat};{lon}/?token={settings.WAQI_API_TOKEN}"
+                try:
+                    res = await client.get(geo_url)
+                    data = res.json()
+                    if data.get("status") == "ok" and isinstance(data.get("data"), dict):
+                        feed_data = data["data"]
+                except Exception:
+                    pass
 
-            # Step 2: Intelligent search lookup if direct feed is missing or unknown
-            if not feed_data:
+            # Step 2: Direct city feed lookup
+            if not feed_data and clean_city:
+                url = f"https://api.waqi.info/feed/{clean_city}/?token={settings.WAQI_API_TOKEN}"
+                try:
+                    response = await client.get(url)
+                    data = response.json()
+                    if data.get("status") == "ok" and isinstance(data.get("data"), dict):
+                        feed_data = data["data"]
+                except Exception:
+                    pass
+
+            # Step 3: Intelligent search lookup if direct feed is missing or unknown
+            if not feed_data and clean_city:
                 search_url = f"https://api.waqi.info/search/?keyword={clean_city}&token={settings.WAQI_API_TOKEN}"
                 response = await client.get(search_url)
                 search_res = response.json()
@@ -98,7 +114,7 @@ class AQIService:
                             feed_data = st_data["data"]
 
             if not feed_data:
-                raise ValueError(f"No live station found for city: {city}")
+                raise ValueError(f"No live station found for: {city or f'{lat},{lon}'}")
 
             aqi_val = int(feed_data.get("aqi", 50))
             iaqi = feed_data.get("iaqi", {})
@@ -121,8 +137,20 @@ class AQIService:
             inversion_status = self._assess_thermal_inversion(aqi_val)
             station_name = feed_data.get("city", {}).get("name", city)
 
+            resolved_lat = lat
+            resolved_lon = lon
+            geo_list = feed_data.get("city", {}).get("geo", [])
+            if geo_list and len(geo_list) >= 2:
+                try:
+                    resolved_lat = float(geo_list[0])
+                    resolved_lon = float(geo_list[1])
+                except (ValueError, TypeError):
+                    pass
+
             return AQIReportResponse(
                 city=station_name,
+                latitude=resolved_lat,
+                longitude=resolved_lon,
                 aqi=aqi_val,
                 category=self._categorize_aqi(aqi_val),
                 pollutants=pollutants,

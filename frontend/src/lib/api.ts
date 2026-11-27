@@ -18,6 +18,8 @@ export interface AQIReportResponse {
   data_source?: string;
   timestamp: string;
   timestamp_utc?: string;
+  latitude?: number;
+  longitude?: number;
   aqi: number;
   category: string;
   primary_pollutant: string;
@@ -84,9 +86,13 @@ const API_BASE = typeof window !== "undefined"
   ? (process.env.NEXT_PUBLIC_API_URL || "/api/v1")
   : (process.env.NEXT_PUBLIC_API_URL || "http://127.0.0.1:8000/api/v1");
 
-export async function fetchCurrentAQI(city: string = "Delhi"): Promise<AQIReportResponse> {
+export async function fetchCurrentAQI(city: string = "Delhi", lat?: number, lon?: number): Promise<AQIReportResponse> {
   try {
-    const res = await fetch(`${API_BASE}/aqi/current?city=${encodeURIComponent(city)}`, {
+    let url = `${API_BASE}/aqi/current?city=${encodeURIComponent(city)}`;
+    if (lat !== undefined && lon !== undefined) {
+      url += `&lat=${lat}&lon=${lon}`;
+    }
+    const res = await fetch(url, {
       cache: "no-store",
     });
     if (!res.ok) throw new Error(`HTTP error! status: ${res.status}`);
@@ -98,6 +104,8 @@ export async function fetchCurrentAQI(city: string = "Delhi"): Promise<AQIReport
       data_source: raw.data_source || raw.source || "WAQI Ground Telemetry Station",
       timestamp: raw.timestamp_utc || raw.timestamp || new Date().toISOString(),
       timestamp_utc: raw.timestamp_utc,
+      latitude: raw.latitude ?? lat,
+      longitude: raw.longitude ?? lon,
       aqi: Number(raw.aqi || 150),
       category: typeof raw.category === "object" ? raw.category.value || "Moderate" : String(raw.category || "Moderate"),
       primary_pollutant: raw.primary_pollutant || "PM2.5",
@@ -122,6 +130,8 @@ export async function fetchCurrentAQI(city: string = "Delhi"): Promise<AQIReport
       source: "Live Telemetry Network",
       data_source: "Live Telemetry Network",
       timestamp: new Date().toISOString(),
+      latitude: lat,
+      longitude: lon,
       aqi: 45,
       category: "Good",
       primary_pollutant: "PM2.5",
