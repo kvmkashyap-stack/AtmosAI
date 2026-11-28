@@ -78,11 +78,21 @@ flowchart TD
 * **Context Retention**: Maintains full multi-turn conversational state across turns.
 * **Tool Execution Traces**: Every response includes an expandable trace console exposing the exact deterministic tools executed, input parameters, and computed outputs.
 
-### 3. Diurnal Ventilation Window Engine
-* Calculates solar insolation and convective boundary layer lifting.
-* Identifies the exact hours ($\sim 13:00 - 15:30$) when outdoor air can safely purge indoor $\text{CO}_2$ without allowing severe inversion smog to infiltrate.
+### 3. Diurnal Ventilation Window Engine & Live Inversion Radar (USP)
+* **Real-Time Planetary Boundary Layer (PBL) Tracking**: Models diurnal solar convective boundary layer expansion from nocturnal minimum ($\sim 160\text{m}$) to daytime maximum ($\sim 1050\text{m}$).
+* **Live Inversion Trapping Index**: Calculates percentage of trapped ground-level pollutants.
+* **Ticking Convective Countdown Timer**: Displays real-time hours, minutes, and seconds until the safe daylight convective window ($13:00 - 15:30$) opens or closes.
+* **24-Hour Diurnal Risk Strip**: Interactive hourly breakdown of inversion risk levels and vertical dilution capacities.
 
-### 4. Open-Source DIY Corsi-Rosenthal Box Air Filter Builder
+### 4. Virtual Indoor Air Quality (IAQ) Twin Simulator (USP)
+* **ASHRAE Standard 62.2 / EPA Mass-Balance Infiltration Model**:
+  $$C_{\text{indoor}} = C_{\text{outdoor}} \times \frac{P \times \text{AER}}{\text{AER} + k_{\text{dep}} + \frac{\text{CADR}}{V}}$$
+  where $P$ is window penetration factor, $\text{AER}$ is Air Exchange Rate ($\text{h}^{-1}$), $k_{\text{dep}} = 0.20\,\text{h}^{-1}$ is particulate gravitational settling rate, $\text{CADR}$ is Clean Air Delivery Rate ($\text{m}^3/\text{h}$), and $V$ is room volume ($\text{m}^3$).
+* **Real-Time Digital Twin**: Ingests the active city's live $\text{PM}_{2.5}$ telemetry and models actual indoor particulate accumulation across living rooms, nurseries, bedrooms, and home offices.
+* **Interactive Defense Simulator**: Demonstrates the quantitative difference between unsealed drafty rooms vs weather-stripped rooms with DIY Corsi-Rosenthal boxes (achieving $\ge 94\%$ sub-micron particulate filtration).
+* **Quantified Hourly Dose & Cigarette Equivalents**: Directly reports $\mu\text{g}$ of $\text{PM}_{2.5}$ kept out of occupants' lungs and daily cigarette equivalents avoided.
+
+### 5. Open-Source DIY Corsi-Rosenthal Box Air Filter Builder
 * Step-by-step assembly instructions for a 4-filter cube using standard 20x20x1 MERV-13 furnace filters, a 20-inch box fan, and cardboard shrouds.
 * Built-in interactive engineering calculator computing **Clean Air Delivery Rate (CADR)** in $\text{m}^3/\text{h}$ and **Air Changes per Hour (ACH)** based on room volume.
 
@@ -128,8 +138,8 @@ flowchart TD
 
 ### 4. Testing (Medium Impact)
 * **Comprehensive Test Suite**: Automated tests in `backend/tests/` covering endpoints, security rules, inversion physics, impact formulas, and agent graph workflows.
-* **Pass Rate**: **16 / 16 backend unit & integration tests passing** (`pytest tests/`).
-* **Endpoint Verification**: All 11 REST & SSE endpoints verified with automated integration scripts.
+* **Pass Rate**: **18 / 18 backend unit & integration tests passing** (`pytest tests/`).
+* **Endpoint Verification**: All 13 REST & SSE endpoints verified with automated integration scripts.
 
 ### 5. Accessibility (Low Impact)
 * **WCAG 2.1 AA Compliance**: High-contrast typography and color-coded status badges readable in both themes.
