@@ -131,8 +131,10 @@ export default function VirtualIAQTwin({
                 <button
                   key={p.id}
                   type="button"
+                  aria-pressed={roomPreset === p.id}
+                  aria-label={`Select ${p.label} environment (${p.size})`}
                   onClick={() => handlePresetChange(p.id as any)}
-                  className={`p-3 rounded-2xl border text-left transition-all ${
+                  className={`p-3 rounded-2xl border text-left transition-all focus:ring-2 focus:ring-cyan-400 focus:outline-none ${
                     roomPreset === p.id
                       ? "bg-gradient-to-r from-cyan-500/20 to-blue-500/20 border-cyan-400 text-slate-900 dark:text-white font-bold shadow-md shadow-cyan-500/10"
                       : "bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-slate-400"
@@ -160,8 +162,10 @@ export default function VirtualIAQTwin({
                 <button
                   key={s.id}
                   type="button"
+                  aria-pressed={sealingLevel === s.id}
+                  aria-label={`Window sealing: ${s.label} (${s.sub})`}
                   onClick={() => setSealingLevel(s.id as any)}
-                  className={`p-2.5 rounded-xl border text-center transition ${
+                  className={`p-2.5 rounded-xl border text-center transition focus:ring-2 focus:ring-cyan-400 focus:outline-none ${
                     sealingLevel === s.id
                       ? "bg-cyan-500/20 border-cyan-400 text-cyan-700 dark:text-cyan-300 font-bold"
                       : "bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200"
@@ -210,8 +214,10 @@ export default function VirtualIAQTwin({
                 <button
                   key={m.id}
                   type="button"
+                  aria-pressed={purificationMode === m.id}
+                  aria-label={`Filtration mode: ${m.label}. ${m.sub}`}
                   onClick={() => setPurificationMode(m.id as any)}
-                  className={`w-full p-3 rounded-2xl border text-left transition flex items-center justify-between ${
+                  className={`w-full p-3 rounded-2xl border text-left transition flex items-center justify-between focus:ring-2 focus:ring-cyan-400 focus:outline-none ${
                     purificationMode === m.id
                       ? "bg-gradient-to-r from-cyan-500/15 via-blue-500/15 to-transparent border-cyan-400 text-slate-900 dark:text-white font-bold shadow-sm"
                       : "bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-slate-400"

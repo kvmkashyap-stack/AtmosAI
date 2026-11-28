@@ -2,6 +2,7 @@
 Low-Emission Routine & Ventilation Optimizer Node.
 Calculates optimal daytime ventilation windows and safe commute shifts.
 """
+
 from typing import Any
 
 from app.agents.state import AtmosGraphState
@@ -37,13 +38,15 @@ def routine_optimizer_node(state: AtmosGraphState) -> dict[str, Any]:
     ]
 
     opt_win = vent_response.optimal_window
-    tool_traces.append({
-        "tool_name": "calculate_daylight_ventilation_window",
-        "inputs": {"city": location, "projected_aqi": opt_win.projected_aqi},
-        "output_summary": f"Safe Window: {opt_win.start_time} - {opt_win.end_time} ({opt_win.rationale[:60]}...)",
-        "status": "success",
-        "source": "diurnal_convective_boundary_layer_physics",
-    })
+    tool_traces.append(
+        {
+            "tool_name": "calculate_daylight_ventilation_window",
+            "inputs": {"city": location, "projected_aqi": opt_win.projected_aqi},
+            "output_summary": f"Safe Window: {opt_win.start_time} - {opt_win.end_time} ({opt_win.rationale[:60]}...)",
+            "status": "success",
+            "source": "diurnal_convective_boundary_layer_physics",
+        }
+    )
 
     return {
         "ventilation_window": vent_response.model_dump(),

@@ -2,10 +2,11 @@
 Common Enums and Value Types for AtmosAI Schemas.
 No hardcoded instances - strictly defines domain types and enumerations.
 """
-from enum import Enum
+
+from enum import StrEnum
 
 
-class AQICategory(str, Enum):
+class AQICategory(StrEnum):
     GOOD = "Good"
     MODERATE = "Moderate"
     UNHEALTHY_SENSITIVE = "Unhealthy for Sensitive Groups"
@@ -15,7 +16,7 @@ class AQICategory(str, Enum):
     SEVERE = "Severe"
 
 
-class InversionRiskLevel(str, Enum):
+class InversionRiskLevel(StrEnum):
     NONE = "None"
     LOW = "Low"
     MODERATE = "Moderate"
@@ -23,15 +24,15 @@ class InversionRiskLevel(str, Enum):
     SEVERE = "Severe"
 
 
-class AgeGroup(str, Enum):
-    INFANT = "infant"          # 0 - 2 years (Highest vulnerability)
-    CHILD = "child"            # 3 - 12 years (Developing respiratory system)
-    TEEN = "teen"              # 13 - 17 years (Active outdoor sports/commute)
-    ADULT = "adult"            # 18 - 64 years
-    SENIOR = "senior"          # 65+ years (High vulnerability)
+class AgeGroup(StrEnum):
+    INFANT = "infant"  # 0 - 2 years (Highest vulnerability)
+    CHILD = "child"  # 3 - 12 years (Developing respiratory system)
+    TEEN = "teen"  # 13 - 17 years (Active outdoor sports/commute)
+    ADULT = "adult"  # 18 - 64 years
+    SENIOR = "senior"  # 65+ years (High vulnerability)
 
 
-class CommuteMode(str, Enum):
+class CommuteMode(StrEnum):
     WORK_FROM_HOME = "work_from_home"
     WALKING = "walking"
     CYCLING = "cycling"
@@ -41,14 +42,14 @@ class CommuteMode(str, Enum):
     MOTORCYCLE = "motorcycle"
 
 
-class HousingType(str, Enum):
+class HousingType(StrEnum):
     APARTMENT_HIGH_FLOOR = "apartment_high_floor"
     APARTMENT_LOW_FLOOR = "apartment_low_floor"
     INDEPENDENT_HOUSE = "independent_house"
     STUDIO = "studio"
 
 
-class CookingFuel(str, Enum):
+class CookingFuel(StrEnum):
     INDUCTION = "induction"
     ELECTRIC = "electric"
     LPG = "lpg"
@@ -56,7 +57,7 @@ class CookingFuel(str, Enum):
     BIOMASS_WOOD = "biomass_wood"
 
 
-class HackCategory(str, Enum):
+class HackCategory(StrEnum):
     FILTRATION = "filtration"
     SEALING = "sealing"
     VENTILATION = "ventilation"
@@ -64,7 +65,7 @@ class HackCategory(str, Enum):
     PLANT_BASED = "plant_based"
 
 
-class EfficiencyRating(str, Enum):
+class EfficiencyRating(StrEnum):
     LOW = "Low"
     MODERATE = "Moderate"
     HIGH = "High"

@@ -2,7 +2,8 @@
 Endpoints for Virtual Indoor Air Quality (IAQ) Twin Simulator.
 Calculates indoor PM2.5 infiltration using real-time outdoor WAQI telemetry and ASHRAE mass-balance physics.
 """
-from fastapi import APIRouter, Body, Request
+
+from fastapi import APIRouter, Request
 
 from app.core.security import limiter
 from app.schemas.iaq_twin import IAQSimulationRequest, IAQSimulationResponse
@@ -15,7 +16,7 @@ router = APIRouter()
 @limiter.limit("120/minute")
 async def simulate_room_air_quality(
     request: Request,
-    payload: IAQSimulationRequest = Body(...),
+    payload: IAQSimulationRequest,
 ):
     """
     Simulate real-time indoor air quality (PM2.5, AQI, ACH, and exposure reduction)

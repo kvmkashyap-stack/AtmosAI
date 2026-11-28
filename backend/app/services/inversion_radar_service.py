@@ -2,8 +2,9 @@
 Service for Diurnal Thermal Inversion Radar & Convective Window Countdown.
 Models solar irradiance driven boundary layer expansion and cold air trapping.
 """
-from datetime import datetime
+
 import math
+from datetime import datetime
 
 from app.schemas.inversion_radar import (
     HourlyPBLSnapshot,
@@ -37,7 +38,9 @@ class InversionRadarService:
             height = 160.0
         return round(height, 1)
 
-    def generate_radar(self, city: str, current_time: datetime | None = None) -> InversionRadarResponse:
+    def generate_radar(
+        self, city: str, current_time: datetime | None = None
+    ) -> InversionRadarResponse:
         now = current_time or datetime.now()
         current_hour = now.hour
         current_minute = now.minute
@@ -46,7 +49,9 @@ class InversionRadarService:
         current_pbl = self._compute_pbl_height(hour_float)
 
         # Trapping index: 100% when PBL is at minimum (160m), 0% when well-mixed (>1000m)
-        trapping_pct = round(max(0.0, min(100.0, ((1050.0 - current_pbl) / (1050.0 - 160.0)) * 100.0)), 1)
+        trapping_pct = round(
+            max(0.0, min(100.0, ((1050.0 - current_pbl) / (1050.0 - 160.0)) * 100.0)), 1
+        )
 
         # Stage categorization
         if 13.0 <= hour_float <= 15.5:
@@ -54,14 +59,18 @@ class InversionRadarService:
             desc = "Peak solar convection active. Atmospheric boundary layer expanded to ~900m+. Safe for rapid filtered cross-ventilation."
             is_active_now = True
             countdown_label = "Convective Window Closes In"
-            seconds_remaining = int(((15 * 60 + 30) - (current_hour * 60 + current_minute)) * 60)
+            seconds_remaining = int(
+                ((15 * 60 + 30) - (current_hour * 60 + current_minute)) * 60
+            )
             action = "Open windows for 10-15 minutes of cross-ventilation now. Flush indoor CO2 before inversion resets."
         elif 9.0 <= hour_float < 13.0:
             stage = InversionStage.MORNING_BREAKUP
             desc = "Morning surface heating initiating boundary layer breakup. Smog starting to disperse vertically."
             is_active_now = False
             countdown_label = "Solar Safe Window Opens In"
-            seconds_remaining = int(((13 * 60) - (current_hour * 60 + current_minute)) * 60)
+            seconds_remaining = int(
+                ((13 * 60) - (current_hour * 60 + current_minute)) * 60
+            )
             action = "Keep windows sealed. Wait for peak solar heating at 13:00 before cross-ventilating."
         elif 15.5 < hour_float <= 18.5:
             stage = InversionStage.EVENING_COLLAPSE
@@ -78,7 +87,9 @@ class InversionRadarService:
             is_active_now = False
             countdown_label = "Solar Safe Window Opens In"
             if current_hour < 13:
-                seconds_remaining = int(((13 * 60) - (current_hour * 60 + current_minute)) * 60)
+                seconds_remaining = int(
+                    ((13 * 60) - (current_hour * 60 + current_minute)) * 60
+                )
             else:
                 minutes_to_midnight = (24 * 60) - (current_hour * 60 + current_minute)
                 seconds_remaining = int((minutes_to_midnight + (13 * 60)) * 60)
@@ -88,7 +99,9 @@ class InversionRadarService:
         hourly_curve: list[HourlyPBLSnapshot] = []
         for hr in range(24):
             pbl = self._compute_pbl_height(float(hr))
-            trap = round(max(0.0, min(100.0, ((1050.0 - pbl) / (1050.0 - 160.0)) * 100.0)), 1)
+            trap = round(
+                max(0.0, min(100.0, ((1050.0 - pbl) / (1050.0 - 160.0)) * 100.0)), 1
+            )
             is_safe = 13 <= hr <= 15
             smog_factor = round(pbl / 500.0, 2)  # Relative dilution capacity
 

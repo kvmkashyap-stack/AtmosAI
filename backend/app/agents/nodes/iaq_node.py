@@ -2,6 +2,7 @@
 Indoor Air Quality (IAQ) Hacks Node.
 Generates tailored, affordable hacks (DIY Corsi-Rosenthal boxes, sealing, plant efficacy).
 """
+
 from typing import Any
 
 from app.agents.state import AtmosGraphState
@@ -39,7 +40,9 @@ def iaq_hacks_node(state: AtmosGraphState) -> dict[str, Any]:
                 "The 4-filter geometric cube increases total surface area by 400%, slashing static pressure "
                 "and achieving clean air delivery rates (CADR) rivaling $500 commercial HEPA units."
             ),
-            safety_precautions=["Use an ETL/UL listed box fan with thermal protection fuse."],
+            safety_precautions=[
+                "Use an ETL/UL listed box fan with thermal protection fuse."
+            ],
         ),
         IAQHack(
             title="Thermal Smog Infiltration Edge Sealing",

@@ -8,7 +8,9 @@ Scientific & Mathematical Models:
 3. Carbon Mitigation Model:
    Transit shift and clean heating/cooking emission factors derived from IPCC & EPA standards.
 """
+
 from typing import ClassVar
+
 from app.schemas.common import CommuteMode, CookingFuel
 from app.schemas.impact import (
     CommunityImpactAggregate,
@@ -22,7 +24,7 @@ class ImpactCalculationService:
     """Scientific quantification engine for personal, family, and community impact."""
 
     # Physiological mean resting/light activity breathing rates (m3/hour)
-    VENTILATION_RATE_INDOOR = 0.55   # Sedentary/office/sleep
+    VENTILATION_RATE_INDOOR = 0.55  # Sedentary/office/sleep
     VENTILATION_RATE_COMMUTE = 1.25  # Walking/cycling/transit movement
 
     # Berkeley Earth conversion factor: micrograms of PM2.5 inhaled equivalent to 1 smoked cigarette
@@ -49,7 +51,9 @@ class ImpactCalculationService:
     }
 
     @classmethod
-    def calculate_impact(cls, request: ImpactCalculationRequest) -> ImpactCalculationResponse:
+    def calculate_impact(
+        cls, request: ImpactCalculationRequest
+    ) -> ImpactCalculationResponse:
         """
         Calculates personal and household exposure averted, cigarette equivalents,
         and CO2 mitigation based on rigorous atmospheric and physiological formulas.
@@ -60,7 +64,9 @@ class ImpactCalculationService:
         filter_eff = min(0.99, max(0.0, request.indoor_filtration_efficiency))
 
         # 1. Baseline Inhalation (if no protective indoors routine or filtration is applied)
-        baseline_indoor_pm25 = outdoor_pm25 * 0.70  # Standard unsealed building infiltration factor (70%)
+        baseline_indoor_pm25 = (
+            outdoor_pm25 * 0.70
+        )  # Standard unsealed building infiltration factor (70%)
         baseline_indoor_inhaled = (
             baseline_indoor_pm25 * cls.VENTILATION_RATE_INDOOR * protected_hours
         )
@@ -77,13 +83,16 @@ class ImpactCalculationService:
         # Reduced commute exposure if sustainable/sheltered transit adopted
         exposure_multiplier = 0.50 if request.sustainable_commute_adopted else 1.0
         protected_outdoor_inhaled = (
-            outdoor_pm25 * cls.VENTILATION_RATE_COMMUTE * unprotected_hours * exposure_multiplier
+            outdoor_pm25
+            * cls.VENTILATION_RATE_COMMUTE
+            * unprotected_hours
+            * exposure_multiplier
         )
         total_with_actions_ug = protected_indoor_inhaled + protected_outdoor_inhaled
 
         # Net PM2.5 averted
         pm25_averted_ug = max(0.0, total_baseline_ug - total_with_actions_ug)
-        
+
         # Family-wide scaling
         members_count = max(1, request.family_members_count)
         total_family_averted_ug = pm25_averted_ug * members_count
@@ -92,17 +101,25 @@ class ImpactCalculationService:
         cigarettes_averted = round(pm25_averted_ug / cls.PM25_UG_PER_CIGARETTE, 2)
 
         # 3. CO2 Reduction Calculations
-        current_transit_co2 = cls.TRANSIT_CO2_FACTORS_KG_PER_DAY.get(request.daily_commute_mode, 1.5)
+        current_transit_co2 = cls.TRANSIT_CO2_FACTORS_KG_PER_DAY.get(
+            request.daily_commute_mode, 1.5
+        )
         new_transit_co2 = (
-            cls.TRANSIT_CO2_FACTORS_KG_PER_DAY.get(request.sustainable_commute_adopted, current_transit_co2)
+            cls.TRANSIT_CO2_FACTORS_KG_PER_DAY.get(
+                request.sustainable_commute_adopted, current_transit_co2
+            )
             if request.sustainable_commute_adopted
             else current_transit_co2
         )
         transit_savings_co2 = max(0.0, current_transit_co2 - new_transit_co2)
 
-        current_cook_co2 = cls.COOKING_CO2_FACTORS_KG_PER_DAY.get(request.cooking_fuel_current, 1.95)
+        current_cook_co2 = cls.COOKING_CO2_FACTORS_KG_PER_DAY.get(
+            request.cooking_fuel_current, 1.95
+        )
         new_cook_co2 = (
-            cls.COOKING_CO2_FACTORS_KG_PER_DAY.get(request.cooking_fuel_shift, current_cook_co2)
+            cls.COOKING_CO2_FACTORS_KG_PER_DAY.get(
+                request.cooking_fuel_shift, current_cook_co2
+            )
             if request.cooking_fuel_shift
             else current_cook_co2
         )
@@ -126,15 +143,15 @@ class ImpactCalculationService:
         )
 
         family_narrative = (
-            f"By filtering indoor air with {filter_eff*100:.0f}% efficiency over {protected_hours:.1f} hours, "
+            f"By filtering indoor air with {filter_eff * 100:.0f}% efficiency over {protected_hours:.1f} hours, "
             f"each family member avoided inhaling {pm25_averted_ug:.1f} ug of toxic fine particulates today—the toxicological "
             f"equivalent of avoiding {cigarettes_averted} smoked cigarettes per person. "
-            f"Across your {members_count} family member(s), a total of {total_family_averted_ug/1000:.2f} mg of PM2.5 was kept out of lungs."
+            f"Across your {members_count} family member(s), a total of {total_family_averted_ug / 1000:.2f} mg of PM2.5 was kept out of lungs."
         )
 
         monthly_projection = (
             f"If sustained over a 30-day severe winter smog season, your household will prevent "
-            f"{(total_family_averted_ug * 30)/1000:.1f} mg of PM2.5 inhalation, avoid the equivalent of "
+            f"{(total_family_averted_ug * 30) / 1000:.1f} mg of PM2.5 inhalation, avoid the equivalent of "
             f"{cigarettes_averted * 30 * members_count:.0f} cigarettes of lung damage, and eliminate "
             f"{daily_total_co2_saved * 30:.1f} kg of carbon emissions."
         )
@@ -152,11 +169,15 @@ class ImpactCalculationService:
         community_name: str,
         household_count: int,
         mean_pm25_averted_ug: float,
-        mean_co2_saved_kg: float
+        mean_co2_saved_kg: float,
     ) -> CommunityImpactAggregate:
         """Scales household impact metrics to neighborhood/community pods."""
-        total_pm25_grams = round((mean_pm25_averted_ug * household_count) / 1_000_000.0, 4)
-        total_cigarettes = round((mean_pm25_averted_ug / cls.PM25_UG_PER_CIGARETTE) * household_count, 1)
+        total_pm25_grams = round(
+            (mean_pm25_averted_ug * household_count) / 1_000_000.0, 4
+        )
+        total_cigarettes = round(
+            (mean_pm25_averted_ug / cls.PM25_UG_PER_CIGARETTE) * household_count, 1
+        )
         total_co2_tons = round((mean_co2_saved_kg * household_count * 30) / 1000.0, 3)
 
         return CommunityImpactAggregate(

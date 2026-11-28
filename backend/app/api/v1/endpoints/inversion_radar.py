@@ -2,6 +2,7 @@
 Endpoints for Diurnal Thermal Inversion Radar & Convective Window Countdown.
 Provides boundary layer height tracking, trapping indexes, and live window timers.
 """
+
 from fastapi import APIRouter, Query, Request
 
 from app.core.security import limiter, sanitize_input_text
@@ -15,7 +16,9 @@ router = APIRouter()
 @limiter.limit("120/minute")
 async def get_inversion_radar_status(
     request: Request,
-    city: str = Query(..., min_length=1, max_length=100, description="Target city name"),
+    city: str = Query(
+        ..., min_length=1, max_length=100, description="Target city name"
+    ),
 ):
     """
     Fetch live diurnal boundary layer physics, thermal inversion stage,

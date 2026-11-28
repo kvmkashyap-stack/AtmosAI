@@ -2,6 +2,7 @@
 Direct Impact Quantification Endpoints.
 Calculates personal and household PM2.5 inhalation averted, cigarette equivalents, and CO2 savings.
 """
+
 from fastapi import APIRouter, Query, Request
 
 from app.core.security import limiter, sanitize_input_text

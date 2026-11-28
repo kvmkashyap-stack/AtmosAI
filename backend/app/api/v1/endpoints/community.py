@@ -2,6 +2,7 @@
 Community Collaboration & Smog Alert Endpoints for AtmosAI.
 Enables clean-air pod coordination, neighborhood DIY workshops, and community alert broadcasts.
 """
+
 from fastapi import APIRouter, Query, Request
 from pydantic import BaseModel, Field
 
@@ -13,7 +14,9 @@ router = APIRouter()
 class CommunityAlertPayload(BaseModel):
     city: str = Field(..., min_length=2, max_length=100)
     neighborhood: str = Field(..., min_length=2, max_length=100)
-    alert_type: str = Field(..., description="thermal_inversion_spike, particulate_surge, smoke_drift")
+    alert_type: str = Field(
+        ..., description="thermal_inversion_spike, particulate_surge, smoke_drift"
+    )
     description: str = Field(..., min_length=5, max_length=500)
     severity: str = Field("High", description="Moderate, High, Critical")
 

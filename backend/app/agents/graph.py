@@ -3,6 +3,7 @@ LangGraph Multi-Agent Workflow for AtmosAI.
 Assembles the complete reasoning pipeline:
 AQI Telemetry -> Family Vulnerability -> Low-Emission Routines -> IAQ Hacks -> Impact Math -> Synthesis.
 """
+
 from langgraph.graph import END, StateGraph
 
 from app.agents.nodes import (
@@ -52,11 +53,16 @@ async def run_atmos_agent_workflow(request: AssistantRequest) -> AssistantRespon
     """
     initial_state: AtmosGraphState = {
         "user_query": request.query,
-        "location": request.location_override or (
-            request.family_profile.location if request.family_profile else "Urban Region"
+        "location": request.location_override
+        or (
+            request.family_profile.location
+            if request.family_profile
+            else "Urban Region"
         ),
         "chat_history": [msg.model_dump() for msg in request.conversation_history],
-        "family_profile": request.family_profile.model_dump() if request.family_profile else None,
+        "family_profile": request.family_profile.model_dump()
+        if request.family_profile
+        else None,
         "tool_executions": [],
         "suggested_routines": [],
         "iaq_hacks": [],

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { fetchCurrentAQI, AQIReportResponse } from "@/lib/api";
 import { formatNumber } from "@/lib/utils";
 import { Search, ShieldCheck, ThermometerSnowflake, RefreshCw } from "lucide-react";
@@ -15,7 +15,7 @@ export default function LiveAQIWidget({
   const [data, setData] = useState<AQIReportResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const loadData = async (targetCity: string) => {
+  const loadData = useCallback(async (targetCity: string) => {
     setLoading(true);
     try {
       const res = await fetchCurrentAQI(targetCity);
@@ -28,11 +28,11 @@ export default function LiveAQIWidget({
     } finally {
       setLoading(false);
     }
-  };
+  }, [onLocationChange]);
 
   useEffect(() => {
     loadData(activeCity);
-  }, [activeCity]);
+  }, [activeCity, loadData]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -70,9 +70,11 @@ export default function LiveAQIWidget({
         {/* Search input with cyan button */}
         <form onSubmit={handleSearch} className="flex items-center gap-2">
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
             <input
+              id="aqi-city-search"
               type="text"
+              aria-label="Search city for smog radar"
               value={cityInput}
               onChange={(e) => setCityInput(e.target.value)}
               placeholder="Search city..."
@@ -82,9 +84,10 @@ export default function LiveAQIWidget({
           <button
             type="submit"
             disabled={loading}
-            className="px-3.5 py-1.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-xl shadow-sm active:scale-95 transition flex items-center gap-1"
+            aria-label="Track live city air quality telemetry"
+            className="px-3.5 py-1.5 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-xs rounded-xl shadow-sm active:scale-95 transition flex items-center gap-1 focus:ring-2 focus:ring-cyan-400 focus:outline-none"
           >
-            {loading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" /> : "Track"}
+            {loading ? <RefreshCw className="w-3.5 h-3.5 animate-spin" aria-hidden="true" /> : "Track"}
           </button>
         </form>
       </div>

@@ -2,6 +2,7 @@
 Health and System Readiness Endpoints for AtmosAI.
 Verifies service availability, engine versions, and container readiness.
 """
+
 from fastapi import APIRouter
 
 from app.config import settings

@@ -109,7 +109,13 @@ export default function DiurnalInversionRadar({ city = "Delhi" }: DiurnalInversi
               <span>{radar?.countdown_target_label || "Countdown to Safe Window"}</span>
               <Clock className="w-4 h-4 text-cyan-400" />
             </div>
-            <div className="text-3xl sm:text-4xl font-black font-mono text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-teal-300 to-emerald-400 text-glow-cyan py-2">
+            <div
+              role="timer"
+              aria-live="polite"
+              aria-atomic="true"
+              aria-label={`Countdown to safe solar window: ${formatTime(secondsLeft)}`}
+              className="text-3xl sm:text-4xl font-black font-mono text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-teal-300 to-emerald-400 text-glow-cyan py-2"
+            >
               {formatTime(secondsLeft)}
             </div>
             <p className="text-[11px] text-slate-400 mt-1 leading-relaxed">

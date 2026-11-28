@@ -16,7 +16,9 @@ router = APIRouter()
 @limiter.limit("120/minute")
 async def get_current_aqi(
     request: Request,
-    city: str = Query(..., min_length=1, max_length=100, description="Target city name"),
+    city: str = Query(
+        ..., min_length=1, max_length=100, description="Target city name"
+    ),
     lat: float | None = Query(None, ge=-90.0, le=90.0),
     lon: float | None = Query(None, ge=-180.0, le=180.0),
 ):
@@ -34,7 +36,9 @@ async def get_current_aqi(
 @limiter.limit("120/minute")
 async def get_ventilation_window(
     request: Request,
-    city: str = Query(..., min_length=1, max_length=100, description="Target city name"),
+    city: str = Query(
+        ..., min_length=1, max_length=100, description="Target city name"
+    ),
 ):
     """
     Calculates safest daylight ventilation window when solar heating breaks the thermal inversion lid.

@@ -7,6 +7,8 @@ Capabilities:
 3. Precise intent scoping: warm conversational greetings vs deep actionable answers.
 4. Token-by-token streaming via Server-Sent Events (SSE).
 """
+
+import asyncio
 import json
 from collections.abc import AsyncGenerator
 from typing import Any
@@ -76,7 +78,7 @@ Core Directives:
         loc = request.location_override or (
             request.family_profile.location if request.family_profile else "Delhi"
         )
-        
+
         telemetry_summary = ""
         if context_data and context_data.get("aqi_report"):
             aqi_rep = context_data["aqi_report"]
@@ -89,7 +91,9 @@ Core Directives:
                 f"- Station: {aqi_rep.get('city')}\n"
             )
 
-        current_prompt = f"User Location: {loc}\n{telemetry_summary}\nUser Message: {request.query}"
+        current_prompt = (
+            f"User Location: {loc}\n{telemetry_summary}\nUser Message: {request.query}"
+        )
         messages.append(HumanMessage(content=current_prompt))
         return messages
 
@@ -114,7 +118,11 @@ Core Directives:
                     timeout=10.0,
                 )
                 response = await llm.ainvoke(messages)
-                content = response.content if isinstance(response.content, str) else str(response.content)
+                content = (
+                    response.content
+                    if isinstance(response.content, str)
+                    else str(response.content)
+                )
                 return self._parse_to_schema(content, request, context_data)
             except Exception as exc:
                 print(f"Gemini API invocation notice (using synthesis engine): {exc}")
@@ -141,10 +149,14 @@ Core Directives:
                     timeout=10.0,
                 )
                 async for chunk in llm.astream(messages):
-                    token = chunk.content if isinstance(chunk.content, str) else str(chunk.content)
+                    token = (
+                        chunk.content
+                        if isinstance(chunk.content, str)
+                        else str(chunk.content)
+                    )
                     if token:
                         yield f"data: {json.dumps({'type': 'token', 'text': token})}\n\n"
-                yield "data: {\"type\": \"done\"}\n\n"
+                yield 'data: {"type": "done"}\n\n'
                 return
             except Exception:
                 pass
@@ -155,11 +167,7 @@ Core Directives:
         for word in words:
             yield f"data: {json.dumps({'type': 'token', 'text': word + ' '})}\n\n"
             await asyncio.sleep(0.02)
-        yield "data: {\"type\": \"done\"}\n\n"
-        words = fallback_res.answer.split(" ")
-        for word in words:
-            yield f"data: {json.dumps({'type': 'token', 'text': word + ' '})}\n\n"
-        yield "data: {\"type\": \"done\"}\n\n"
+        yield 'data: {"type": "done"}\n\n'
 
     def _generate_fallback_response(
         self,
@@ -173,7 +181,7 @@ Core Directives:
         loc = request.location_override or (
             request.family_profile.location if request.family_profile else "Delhi"
         )
-        
+
         aqi_data = (context_data or {}).get("aqi_report") or {}
         aqi_val = int(aqi_data.get("aqi", 150))
         category = str(aqi_data.get("category", "Moderate"))
@@ -182,9 +190,18 @@ Core Directives:
         category_str = category.value if hasattr(category, "value") else str(category)
 
         q_clean = request.query.strip().lower()
-        greetings = ["hi", "hello", "hey", "good morning", "good evening", "howdy", "yo", "sup"]
+        greetings = [
+            "hi",
+            "hello",
+            "hey",
+            "good morning",
+            "good evening",
+            "howdy",
+            "yo",
+            "sup",
+        ]
         is_greeting = any(
-            q_clean == g or q_clean.startswith(g + " ") or q_clean.startswith(g + "!") or q_clean.startswith(g + ",")
+            q_clean == g or q_clean.startswith((g + " ", g + "!", g + ","))
             for g in greetings
         )
 
@@ -223,9 +240,37 @@ Core Directives:
             )
 
         # 3. Smog / Specific Inquiry Case
-        is_window_q = any(w in q_clean for w in ["window", "ventilate", "ventilation", "open"])
-        is_diy_q = any(w in q_clean for w in ["diy", "corsi", "rosenthal", "filter", "box fan", "purifier", "build"])
-        is_vulnerable_q = any(w in q_clean for w in ["infant", "baby", "child", "grandm", "asthma", "elderly", "senior", "vulnerab", "family", "heart", "protocol"])
+        is_window_q = any(
+            w in q_clean for w in ["window", "ventilate", "ventilation", "open"]
+        )
+        is_diy_q = any(
+            w in q_clean
+            for w in [
+                "diy",
+                "corsi",
+                "rosenthal",
+                "filter",
+                "box fan",
+                "purifier",
+                "build",
+            ]
+        )
+        is_vulnerable_q = any(
+            w in q_clean
+            for w in [
+                "infant",
+                "baby",
+                "child",
+                "grandm",
+                "asthma",
+                "elderly",
+                "senior",
+                "vulnerab",
+                "family",
+                "heart",
+                "protocol",
+            ]
+        )
 
         if is_window_q:
             answer = (
@@ -236,12 +281,12 @@ Core Directives:
             )
         elif is_diy_q:
             answer = (
-                f"### DIY Corsi-Rosenthal Box Air Purifier Guide\n\n"
-                f"A Corsi-Rosenthal box filter is a scientifically proven, open-source air purifier that delivers **~450+ CFM clean air delivery rate (CADR)** for under $50:\n\n"
-                f"1. **Materials:** 1x 20-inch standard box fan, 4x MERV-13 furnace filters (20x20x1), 1x cardboard bottom shroud, duct tape.\n"
-                f"2. **Assembly:** Tape the 4 filters into a cube with airflow arrows pointing inward toward the center.\n"
-                f"3. **Seal:** Tape the cardboard bottom shroud to seal the base, then place the box fan on top facing upward.\n"
-                f"4. **Performance:** Captures 85–90% of PM2.5 particulates, outperforming commercial units costing 5x as much."
+                "### DIY Corsi-Rosenthal Box Air Purifier Guide\n\n"
+                "A Corsi-Rosenthal box filter is a scientifically proven, open-source air purifier that delivers **~450+ CFM clean air delivery rate (CADR)** for under $50:\n\n"
+                "1. **Materials:** 1x 20-inch standard box fan, 4x MERV-13 furnace filters (20x20x1), 1x cardboard bottom shroud, duct tape.\n"
+                "2. **Assembly:** Tape the 4 filters into a cube with airflow arrows pointing inward toward the center.\n"
+                "3. **Seal:** Tape the cardboard bottom shroud to seal the base, then place the box fan on top facing upward.\n"
+                "4. **Performance:** Captures 85–90% of PM2.5 particulates, outperforming commercial units costing 5x as much."
             )
         elif is_vulnerable_q:
             answer = (
@@ -275,16 +320,18 @@ Core Directives:
                     "1x 20-inch box fan",
                     "4x MERV 13 furnace filters (20x20x1)",
                     "1x Cardboard shroud",
-                    "Duct tape"
+                    "Duct tape",
                 ],
                 step_by_step_instructions=[
                     "Tape 4 MERV 13 filters together into a cube with arrows pointing inward.",
                     "Tape the cardboard shroud over the bottom square.",
                     "Place the box fan on top facing upward.",
-                    "Seal all edge seams with duct tape."
+                    "Seal all edge seams with duct tape.",
                 ],
                 scientific_rationale="4 filters provide 4x surface area, drastically reducing air resistance and increasing clean air delivery.",
-                safety_precautions=["Ensure fan motor has an inline thermal fuse to prevent overheating."],
+                safety_precautions=[
+                    "Ensure fan motor has an inline thermal fuse to prevent overheating."
+                ],
             )
         ]
 
@@ -303,7 +350,10 @@ Core Directives:
             location_analyzed=loc,
             indoor_hacks=hacks,
             sustainable_alternatives=alternatives,
-            grounding_citations=["WAQI Ground Telemetry Station", "Berkeley Earth PM2.5 Inhalation Rule"],
+            grounding_citations=[
+                "WAQI Ground Telemetry Station",
+                "Berkeley Earth PM2.5 Inhalation Rule",
+            ],
         )
 
     def _parse_to_schema(
@@ -314,12 +364,17 @@ Core Directives:
     ) -> AssistantResponse:
         """Parses LLM output into typed AssistantResponse."""
         loc = request.location_override or (
-            request.family_profile.location if request.family_profile else "Urban Region"
+            request.family_profile.location
+            if request.family_profile
+            else "Urban Region"
         )
         return AssistantResponse(
             answer=llm_text.strip(),
             location_analyzed=loc,
-            grounding_citations=["WAQI Ground Telemetry Station", "Atmospheric Boundary Layer Inversion Physics"],
+            grounding_citations=[
+                "WAQI Ground Telemetry Station",
+                "Atmospheric Boundary Layer Inversion Physics",
+            ],
         )
 
 

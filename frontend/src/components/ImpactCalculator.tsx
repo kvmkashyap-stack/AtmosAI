@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { calculateDirectImpact, ImpactResponse } from "@/lib/api";
 import { formatNumber } from "@/lib/utils";
 import { HeartPulse, Cigarette, Leaf, Wind } from "lucide-react";
@@ -12,7 +12,7 @@ export default function ImpactCalculator({ initialAQI = 320 }: { initialAQI?: nu
   const [commuteMode, setCommuteMode] = useState("metro");
   const [metrics, setMetrics] = useState<ImpactResponse | null>(null);
 
-  const recalculate = async () => {
+  const recalculate = useCallback(async () => {
     try {
       const data = await calculateDirectImpact({
         hours_air_purifier_used: purifierHours,
@@ -27,11 +27,11 @@ export default function ImpactCalculator({ initialAQI = 320 }: { initialAQI?: nu
     } catch (err) {
       console.error("Impact calculation error:", err);
     }
-  };
+  }, [purifierHours, maskType, outdoorReducedHours, commuteMode, initialAQI]);
 
   useEffect(() => {
     recalculate();
-  }, [purifierHours, maskType, outdoorReducedHours, commuteMode, initialAQI]);
+  }, [recalculate]);
 
   return (
     <div className="w-full glass-panel rounded-2xl p-5 sm:p-6 relative">
@@ -54,9 +54,14 @@ export default function ImpactCalculator({ initialAQI = 320 }: { initialAQI?: nu
             <span className="text-cyan-600 dark:text-cyan-400 font-bold">{purifierHours} Hours/Day</span>
           </div>
           <input
+            id="purifier-hours-slider"
             type="range"
             min="0"
             max="24"
+            aria-label="Air filtration run time in hours per day"
+            aria-valuenow={purifierHours}
+            aria-valuemin={0}
+            aria-valuemax={24}
             value={purifierHours}
             onChange={(e) => setPurifierHours(Number(e.target.value))}
             className="w-full accent-cyan-400 cursor-pointer"

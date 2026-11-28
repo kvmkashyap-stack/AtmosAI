@@ -2,6 +2,7 @@
 Central Schemas Package for AtmosAI.
 Exports all typed schemas and enums without any hardcoded data.
 """
+
 from app.schemas.aqi import (
     AQIReportResponse,
     PollutantsBreakdown,

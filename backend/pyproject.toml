@@ -1,0 +1,30 @@
+[project]
+name = "atmosai-backend"
+version = "1.0.0"
+description = "AtmosAI - Autonomous Atmospheric & Severe Smog Defense Platform"
+requires-python = ">=3.11"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = [
+    "E",    # pycodestyle errors
+    "W",    # pycodestyle warnings
+    "F",    # pyflakes
+    "I",    # isort
+    "B",    # flake8-bugbear
+    "C4",   # flake8-comprehensions
+    "UP",   # pyupgrade
+]
+ignore = [
+    "E501", # line too long (natural language prompt strings & scientific descriptions)
+    "B008", # do not perform function calls in argument defaults (FastAPI Depends/Body idiom)
+]
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-v --strict-markers"
+testpaths = ["tests"]
+asyncio_mode = "strict"

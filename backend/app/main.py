@@ -3,6 +3,7 @@ FastAPI application factory and server entrypoint for AtmosAI.
 Configures CORS, rate limiting, unified error handling, and routes.
 Direct public access enabled (no authentication barrier for seamless demo/testing).
 """
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -41,6 +42,11 @@ def create_application() -> FastAPI:
 
     # Register API Routers
     application.include_router(api_router, prefix="/api/v1")
+
+    @application.get("/health", tags=["Health"])
+    async def root_health():
+        """Root health check for cloud platform load balancers."""
+        return {"status": "healthy", "service": "AtmosAI", "version": settings.APP_VERSION}
 
     logger.info("AtmosAI application initialized successfully.")
     return application

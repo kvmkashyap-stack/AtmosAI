@@ -121,7 +121,7 @@ export default function AtmosphericMap({
   };
 
   // Create custom pulsing pointer icon
-  const createPointerIcon = (aqi: number, L: any) => {
+  const createPointerIcon = useCallback((aqi: number, L: any) => {
     const col = getCategoryColor(aqi);
     const html = `
       <div class="relative flex items-center justify-center pointer-events-none" style="width: 44px; height: 44px;">
@@ -140,7 +140,7 @@ export default function AtmosphericMap({
       iconAnchor: [22, 22],
       popupAnchor: [0, -24],
     });
-  };
+  }, []);
 
   // Dynamic Geocoding Resolver: Dictionary -> Dynamic OSM Nominatim
   const resolveCityCoordinates = async (cityName: string): Promise<[number, number] | null> => {
@@ -257,7 +257,7 @@ export default function AtmosphericMap({
         setLoading(false);
       }
     },
-    [coords.lat, coords.lon, onSelectCity]
+    [coords.lat, coords.lon, onSelectCity, createPointerIcon]
   );
 
   // Initialize Leaflet Map
@@ -343,6 +343,7 @@ export default function AtmosphericMap({
         mapInstanceRef.current = null;
       }
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Sync when initialCity prop changes
@@ -351,6 +352,7 @@ export default function AtmosphericMap({
       setSearchInput(initialCity);
       updateLocationTelemetry(initialCity);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialCity]);
 
   // Recalculate size when container becomes visible
@@ -422,7 +424,9 @@ export default function AtmosphericMap({
             <div className="relative flex-1">
               <MapPin className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-cyan-500" />
               <input
+                id="global-city-map-search"
                 type="text"
+                aria-label="Search global city for real-time smog telemetry"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Search any global city, e.g. Bangalore, Chennai, Kolkata, Delhi..."
@@ -434,12 +438,13 @@ export default function AtmosphericMap({
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-slate-950 bg-gradient-to-r from-cyan-400 to-blue-400 hover:from-cyan-300 hover:to-blue-300 shadow-md shadow-cyan-500/20 active:scale-95 transition disabled:opacity-50 shrink-0"
+              aria-label="Search city air quality"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-sm text-slate-950 bg-gradient-to-r from-cyan-400 to-blue-400 hover:from-cyan-300 hover:to-blue-300 shadow-md shadow-cyan-500/20 active:scale-95 transition disabled:opacity-50 shrink-0 focus:ring-2 focus:ring-cyan-400 focus:outline-none"
             >
               {loading ? (
-                <RefreshCw className="w-4 h-4 animate-spin text-slate-950" />
+                <RefreshCw className="w-4 h-4 animate-spin text-slate-950" aria-hidden="true" />
               ) : (
-                <Search className="w-4 h-4 text-slate-950" />
+                <Search className="w-4 h-4 text-slate-950" aria-hidden="true" />
               )}
               <span>Search City</span>
             </button>
@@ -449,10 +454,11 @@ export default function AtmosphericMap({
               type="button"
               onClick={handleUseCurrentLocation}
               disabled={gpsLoading}
+              aria-label="Locate my position with live GPS pointer"
               title="Locate my position with live GPS pointer"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl font-semibold text-xs text-slate-700 dark:text-slate-300 bg-slate-200/80 dark:bg-slate-800/80 hover:bg-cyan-500/10 hover:text-cyan-500 hover:border-cyan-400/40 border border-slate-300 dark:border-slate-700 active:scale-95 transition shrink-0"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl font-semibold text-xs text-slate-700 dark:text-slate-300 bg-slate-200/80 dark:bg-slate-800/80 hover:bg-cyan-500/10 hover:text-cyan-500 hover:border-cyan-400/40 border border-slate-300 dark:border-slate-700 active:scale-95 transition shrink-0 focus:ring-2 focus:ring-cyan-400 focus:outline-none"
             >
-              <Navigation className={`w-3.5 h-3.5 text-cyan-500 ${gpsLoading ? "animate-spin" : ""}`} />
+              <Navigation className={`w-3.5 h-3.5 text-cyan-500 ${gpsLoading ? "animate-spin" : ""}`} aria-hidden="true" />
               <span className="hidden sm:inline">Live Location</span>
             </button>
           </form>
@@ -462,13 +468,15 @@ export default function AtmosphericMap({
             <button
               type="button"
               onClick={() => setShowAqiHeatmap(!showAqiHeatmap)}
-              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition ${
+              aria-pressed={showAqiHeatmap}
+              aria-label={`Toggle pollution heatmap layer. Currently ${showAqiHeatmap ? "ON" : "OFF"}`}
+              className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition focus:ring-2 focus:ring-cyan-400 focus:outline-none ${
                 showAqiHeatmap
                   ? "bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 border-cyan-500/40 shadow-sm"
                   : "bg-slate-100 dark:bg-slate-900 text-slate-500 border-slate-200 dark:border-slate-800"
               }`}
             >
-              <Layers className="w-3.5 h-3.5 text-cyan-500" />
+              <Layers className="w-3.5 h-3.5 text-cyan-500" aria-hidden="true" />
               <span>Pollution Heatmap: {showAqiHeatmap ? "ON" : "OFF"}</span>
             </button>
           </div>

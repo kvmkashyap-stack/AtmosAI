@@ -4,6 +4,7 @@ Guarantees:
 - Zero internal stack traces or secrets leaked to client (Security parameter).
 - Predictable, typed JSON error contracts for frontend and AI evaluator.
 """
+
 from fastapi import FastAPI, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -12,6 +13,7 @@ from slowapi.errors import RateLimitExceeded
 
 class AtmosAIException(Exception):
     """Base exception for all application errors."""
+
     def __init__(self, message: str, status_code: int = status.HTTP_400_BAD_REQUEST):
         self.message = message
         self.status_code = status_code
@@ -20,20 +22,25 @@ class AtmosAIException(Exception):
 
 class GeminiServiceException(AtmosAIException):
     """Raised when Google Gemini model communication fails."""
+
     def __init__(self, message: str = "Google Gemini service unavailable"):
         super().__init__(message=message, status_code=status.HTTP_502_BAD_GATEWAY)
 
 
 class AQIServiceException(AtmosAIException):
     """Raised when air quality telemetry cannot be resolved."""
+
     def __init__(self, message: str = "Air quality data service unavailable"):
         super().__init__(message=message, status_code=status.HTTP_502_BAD_GATEWAY)
 
 
 class PromptInjectionException(AtmosAIException):
     """Raised when malicious prompt injection or jailbreak is detected."""
+
     def __init__(self, message: str = "Input flagged for adversarial instructions"):
-        super().__init__(message=message, status_code=status.HTTP_422_UNPROCESSABLE_CONTENT)
+        super().__init__(
+            message=message, status_code=status.HTTP_422_UNPROCESSABLE_CONTENT
+        )
 
 
 def register_exception_handlers(app: FastAPI) -> None:
@@ -52,7 +59,9 @@ def register_exception_handlers(app: FastAPI) -> None:
         )
 
     @app.exception_handler(RequestValidationError)
-    async def validation_exception_handler(request: Request, exc: RequestValidationError):
+    async def validation_exception_handler(
+        request: Request, exc: RequestValidationError
+    ):
         return JSONResponse(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             content={

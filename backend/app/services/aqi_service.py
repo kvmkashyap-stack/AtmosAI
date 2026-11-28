@@ -7,8 +7,9 @@ Capabilities:
    solar heating breaking the inversion layer at midday).
 3. High-Efficiency in-memory TTL Cache to eliminate redundant external API requests.
 """
+
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import httpx
 
@@ -32,7 +33,9 @@ class AQIService:
     def __init__(self):
         self._cache: dict[str, tuple[float, AQIReportResponse]] = {}
 
-    def _get_cache_key(self, city: str, lat: float | None = None, lon: float | None = None) -> str:
+    def _get_cache_key(
+        self, city: str, lat: float | None = None, lon: float | None = None
+    ) -> str:
         clean = city.strip().lower() if city else ""
         if clean:
             return f"city:{clean}"
@@ -83,7 +86,9 @@ class AQIService:
                 try:
                     response = await client.get(url)
                     data = response.json()
-                    if data.get("status") == "ok" and isinstance(data.get("data"), dict):
+                    if data.get("status") == "ok" and isinstance(
+                        data.get("data"), dict
+                    ):
                         feed_data = data["data"]
                 except Exception:
                     pass
@@ -101,7 +106,9 @@ class AQIService:
                             station_url = f"https://api.waqi.info/feed/@{uid}/?token={settings.WAQI_API_TOKEN}"
                             st_res = await client.get(station_url)
                             st_data = st_res.json()
-                            if st_data.get("status") == "ok" and isinstance(st_data.get("data"), dict):
+                            if st_data.get("status") == "ok" and isinstance(
+                                st_data.get("data"), dict
+                            ):
                                 feed_data = st_data["data"]
                 except Exception:
                     pass
@@ -112,7 +119,9 @@ class AQIService:
                 try:
                     res = await client.get(geo_url)
                     data = res.json()
-                    if data.get("status") == "ok" and isinstance(data.get("data"), dict):
+                    if data.get("status") == "ok" and isinstance(
+                        data.get("data"), dict
+                    ):
                         feed_data = data["data"]
                 except Exception:
                     pass
@@ -160,7 +169,7 @@ class AQIService:
                 pollutants=pollutants,
                 thermal_inversion=inversion_status,
                 health_recommendation=self._generate_advisory(aqi_val),
-                timestamp_utc=datetime.now(timezone.utc).isoformat(),
+                timestamp_utc=datetime.now(UTC).isoformat(),
                 data_source=f"WAQI Live Station: {station_name}",
             )
 
@@ -175,9 +184,22 @@ class AQIService:
 
         # Known severe winter smog corridors baseline calibration (e.g. Indo-Gangetic Plain, Salt Lake Basin, Beijing Plain)
         city_lower = city.lower()
-        if any(hotspot in city_lower for hotspot in ["delhi", "lahore", "lucknow", "patna", "beijing", "salt lake"]):
+        if any(
+            hotspot in city_lower
+            for hotspot in [
+                "delhi",
+                "lahore",
+                "lucknow",
+                "patna",
+                "beijing",
+                "salt lake",
+            ]
+        ):
             base_pm25 = 210.0
-        elif any(med in city_lower for med in ["mumbai", "london", "chicago", "new york", "paris", "tokyo"]):
+        elif any(
+            med in city_lower
+            for med in ["mumbai", "london", "chicago", "new york", "paris", "tokyo"]
+        ):
             base_pm25 = 65.0
         else:
             # Deterministic hash-based realistic baseline for any city name
@@ -191,7 +213,11 @@ class AQIService:
             # Strong radiative inversion
             inversion_multiplier = 1.45
             inversion_active = True
-            inversion_tier = InversionRiskLevel.SEVERE if base_pm25 > 150 else InversionRiskLevel.HIGH
+            inversion_tier = (
+                InversionRiskLevel.SEVERE
+                if base_pm25 > 150
+                else InversionRiskLevel.HIGH
+            )
             boundary_layer_height = 180.0  # Shallow boundary layer (meters)
         elif 12.0 <= current_hour <= 16.0:
             # Inversion broken by convective solar thermals
@@ -220,7 +246,9 @@ class AQIService:
         inversion = ThermalInversionStatus(
             is_active=inversion_active,
             inversion_layer_strength=inversion_tier,
-            estimated_lifting_time="13:00 local time" if inversion_active else "Currently broken by solar convection",
+            estimated_lifting_time="13:00 local time"
+            if inversion_active
+            else "Currently broken by solar convection",
             meteorological_cause="Surface radiative cooling under calm anti-cyclonic winter high-pressure ridge",
         )
 
@@ -242,7 +270,7 @@ class AQIService:
             weather=weather,
             thermal_inversion=inversion,
             health_recommendation=self._generate_advisory(simulated_aqi),
-            timestamp_utc=datetime.now(timezone.utc).isoformat(),
+            timestamp_utc=datetime.now(UTC).isoformat(),
             data_source="AtmosAI Atmospheric Inversion & Dispersion Engine",
         )
 
@@ -320,13 +348,15 @@ class AQIService:
 
     def _assess_thermal_inversion(self, aqi: int) -> ThermalInversionStatus:
         hour = datetime.now().hour
-        is_trapping_hours = (hour >= 20 or hour <= 9)
+        is_trapping_hours = hour >= 20 or hour <= 9
         # An inversion trap only concentrates hazardous smog when pollution exists (AQI > 100)
         is_inversion_active = is_trapping_hours and aqi > 100
 
         if aqi <= 50:
             risk = InversionRiskLevel.LOW
-            cause = "Clear, well-dispersed clean air. No hazardous inversion trap present."
+            cause = (
+                "Clear, well-dispersed clean air. No hazardous inversion trap present."
+            )
         elif not is_trapping_hours:
             risk = InversionRiskLevel.LOW
             cause = "Solar convection active; atmospheric boundary layer well mixed."
@@ -337,7 +367,9 @@ class AQIService:
         return ThermalInversionStatus(
             is_active=is_inversion_active,
             inversion_layer_strength=risk,
-            estimated_lifting_time="13:00 local time" if is_inversion_active else "No active smog trap",
+            estimated_lifting_time="13:00 local time"
+            if is_inversion_active
+            else "No active smog trap",
             meteorological_cause=cause,
         )
 

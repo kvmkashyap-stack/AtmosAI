@@ -2,6 +2,7 @@
 GenAI Clean-Air Assistant Endpoints powered by LangGraph & Google Gemini.
 Handles natural language queries, multi-turn clean-air guidance, and token streaming.
 """
+
 from fastapi import APIRouter, Request
 from fastapi.responses import StreamingResponse
 
@@ -55,7 +56,9 @@ async def stream_assistant_response(request: Request, payload: AssistantRequest)
     sanitized_payload = payload.model_copy(update={"query": cleaned_query})
 
     loc = sanitized_payload.location_override or (
-        sanitized_payload.family_profile.location if sanitized_payload.family_profile else "Urban Region"
+        sanitized_payload.family_profile.location
+        if sanitized_payload.family_profile
+        else "Urban Region"
     )
     aqi_report = await aqi_service.get_city_aqi(loc)
     context_data = {"aqi_report": aqi_report.model_dump()}

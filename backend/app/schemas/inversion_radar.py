@@ -2,11 +2,13 @@
 Pydantic Schemas for Diurnal Thermal Inversion Radar & Convective Window Countdown.
 Tracks Planetary Boundary Layer (PBL) dynamics and atmospheric lid entrapment.
 """
-from enum import Enum
+
+from enum import StrEnum
+
 from pydantic import BaseModel, Field
 
 
-class InversionStage(str, Enum):
+class InversionStage(StrEnum):
     NOCTURNAL_TRAP = "nocturnal_trap"
     MORNING_BREAKUP = "morning_breakup"
     CONVECTIVE_WINDOW_OPEN = "convective_window_open"

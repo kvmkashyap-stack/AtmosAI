@@ -6,6 +6,7 @@ Fulfills the Hackathon 'Security' & 'Efficiency' Evaluation Criteria:
 3. Rate Limiting: Powered by slowapi to prevent API abuse and DoS.
 4. Security Headers Middleware: Pure ASGI middleware for zero overhead and deadlock-free execution.
 """
+
 import re
 
 from slowapi import Limiter
@@ -52,7 +53,10 @@ def inspect_prompt_safety(text: str) -> tuple[bool, str]:
 
     for pattern in INJECTION_PATTERNS:
         if re.search(pattern, text):
-            return False, "Prompt contains prohibited system override or adversarial instructions."
+            return (
+                False,
+                "Prompt contains prohibited system override or adversarial instructions.",
+            )
 
     return True, ""
 
@@ -77,8 +81,12 @@ class SecurityHeadersMiddleware:
                 headers["X-Frame-Options"] = "DENY"
                 headers["X-XSS-Protection"] = "1; mode=block"
                 headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
-                headers["Strict-Transport-Security"] = "max-age=31536000; includeSubDomains"
-                headers["Permissions-Policy"] = "accelerometer=(), camera=(), geolocation=(), microphone=()"
+                headers["Strict-Transport-Security"] = (
+                    "max-age=31536000; includeSubDomains"
+                )
+                headers["Permissions-Policy"] = (
+                    "accelerometer=(), camera=(), geolocation=(), microphone=()"
+                )
             await send(message)
 
         await self.app(scope, receive, send_wrapper)

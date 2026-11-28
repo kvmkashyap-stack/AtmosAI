@@ -2,11 +2,16 @@
 Response Synthesis Node for AtmosAI.
 Assembles all multi-agent context into the final structured AssistantResponse.
 """
+
 from typing import Any
 
 from app.agents.state import AtmosGraphState
 from app.schemas.aqi import AQIReportResponse, SafeWindow
-from app.schemas.assistant import AssistantRequest, AssistantResponse, ChatMessage, ToolCallTrace
+from app.schemas.assistant import (
+    AssistantRequest,
+    ChatMessage,
+    ToolCallTrace,
+)
 from app.schemas.family import FamilyProfile
 from app.schemas.hacks import IAQHack, SustainableAlternative
 from app.schemas.impact import ImpactMetrics
@@ -27,7 +32,9 @@ async def response_synthesis_node(state: AtmosGraphState) -> dict[str, Any]:
         for msg in state.get("chat_history", [])
     ]
 
-    family_profile_obj = FamilyProfile(**family_profile_dict) if family_profile_dict else None
+    family_profile_obj = (
+        FamilyProfile(**family_profile_dict) if family_profile_dict else None
+    )
 
     request = AssistantRequest(
         query=user_query,
@@ -49,13 +56,19 @@ async def response_synthesis_node(state: AtmosGraphState) -> dict[str, Any]:
 
     # Attach real deterministic tool executions
     if state.get("tool_executions"):
-        assistant_resp.tool_traces = [ToolCallTrace(**trace) for trace in state["tool_executions"]]
+        assistant_resp.tool_traces = [
+            ToolCallTrace(**trace) for trace in state["tool_executions"]
+        ]
 
     if state.get("aqi_report"):
         assistant_resp.aqi_snapshot = AQIReportResponse(**state["aqi_report"])
 
-    if state.get("ventilation_window") and state["ventilation_window"].get("optimal_window"):
-        assistant_resp.recommended_ventilation = SafeWindow(**state["ventilation_window"]["optimal_window"])
+    if state.get("ventilation_window") and state["ventilation_window"].get(
+        "optimal_window"
+    ):
+        assistant_resp.recommended_ventilation = SafeWindow(
+            **state["ventilation_window"]["optimal_window"]
+        )
 
     if state.get("iaq_hacks"):
         assistant_resp.indoor_hacks = [IAQHack(**h) for h in state["iaq_hacks"]]
@@ -66,7 +79,9 @@ async def response_synthesis_node(state: AtmosGraphState) -> dict[str, Any]:
         ]
 
     if state.get("impact_metrics") and state["impact_metrics"].get("metrics"):
-        assistant_resp.quantified_impact = ImpactMetrics(**state["impact_metrics"]["metrics"])
+        assistant_resp.quantified_impact = ImpactMetrics(
+            **state["impact_metrics"]["metrics"]
+        )
 
     return {
         "final_response": assistant_resp.model_dump(),

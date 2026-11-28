@@ -72,7 +72,7 @@ export default function MapPage() {
           </div>
           <h3 className="text-base font-bold text-slate-900 dark:text-white">Precision Live Pointer</h3>
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-            Click anywhere on the globe or use your device's live GPS to drop a high-precision telemetry pointer. The radar automatically hooks into the nearest ground station.
+            Click anywhere on the globe or use your device&apos;s live GPS to drop a high-precision telemetry pointer. The radar automatically hooks into the nearest ground station.
           </p>
         </div>
 

@@ -31,17 +31,17 @@ export default function AboutPage() {
             <ThermometerSnowflake className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Why Winter Smog is Different: The Inversion "Lid"</h2>
+            <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Why Winter Smog is Different: The Inversion &ldquo;Lid&rdquo;</h2>
             <p className="text-xs text-purple-600 dark:text-purple-300 font-medium">Atmospheric Planetary Boundary Layer Dynamics</p>
           </div>
         </div>
 
         <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
-          Under normal summer conditions, warm air at the earth's surface rises into cooler upper air, carrying vehicle emissions and dust high into the troposphere to disperse naturally.
+          Under normal summer conditions, warm air at the earth&apos;s surface rises into cooler upper air, carrying vehicle emissions and dust high into the troposphere to disperse naturally.
         </p>
 
         <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed">
-          During winter nights, the ground rapidly loses heat through long-wave radiation cooling. The air layer directly touching the ground becomes colder and denser than the air above it. This creates a <strong>thermal inversion</strong>—a rigid atmospheric "lid" clamped between 50 and 150 meters above ground level. All vehicular exhaust, biomass burning, and dust are trapped right where people live and breathe.
+          During winter nights, the ground rapidly loses heat through long-wave radiation cooling. The air layer directly touching the ground becomes colder and denser than the air above it. This creates a <strong>thermal inversion</strong>—a rigid atmospheric &ldquo;lid&rdquo; clamped between 50 and 150 meters above ground level. All vehicular exhaust, biomass burning, and dust are trapped right where people live and breathe.
         </p>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
