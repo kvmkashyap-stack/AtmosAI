@@ -11,7 +11,7 @@ from app.api.v1.api_router import api_router
 from app.config import settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import logger
-from app.core.security import limiter
+from app.core.security import SecurityHeadersMiddleware, limiter
 
 
 def create_application() -> FastAPI:
@@ -26,6 +26,9 @@ def create_application() -> FastAPI:
 
     # State attachment for rate limiter
     application.state.limiter = limiter
+
+    # Security: OWASP Security Headers Middleware
+    application.add_middleware(SecurityHeadersMiddleware)
 
     # Security: CORS Middleware
     application.add_middleware(

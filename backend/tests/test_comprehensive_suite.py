@@ -34,6 +34,26 @@ def test_main_health_endpoints(client):
     assert res_v1.json()["status"] == "healthy"
 
 
+def test_owasp_security_headers(client):
+    """Verify OWASP security headers on all HTTP responses."""
+    res = client.get("/health")
+    assert res.status_code == 200
+    assert res.headers.get("x-content-type-options") == "nosniff"
+    assert res.headers.get("x-frame-options") == "DENY"
+    assert "strict-transport-security" in res.headers
+    assert res.headers.get("x-xss-protection") == "1; mode=block"
+
+
+def test_validation_error_handling(client):
+    """Verify error serialization without leaking internal stack traces."""
+    res = client.post("/api/v1/iaq-twin/simulate", json={"invalid": "payload"})
+    assert res.status_code == 422
+    data = res.json()
+    assert data["error"] is True
+    assert data["error_type"] == "ValidationError"
+    assert "details" in data
+
+
 def test_inversion_radar_endpoint(client):
     """Test diurnal inversion radar endpoint with city query."""
     res = client.get("/api/v1/inversion-radar/status?city=Delhi")
