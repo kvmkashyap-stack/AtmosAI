@@ -6,9 +6,15 @@
 [![Next.js 14](https://img.shields.io/badge/Next.js-14.2-black.svg?logo=next.js&logoColor=white)](https://nextjs.org)
 [![LangGraph](https://img.shields.io/badge/LangGraph-Multi--Agent-orange.svg)](https://langchain-ai.github.io/langgraph/)
 [![Google Gemini](https://img.shields.io/badge/Google_Gemini-2.5_Flash-4285F4.svg?logo=google&logoColor=white)](https://deepmind.google/technologies/gemini/)
-[![Repository Size](https://img.shields.io/badge/Repo_Size-%3C_1_MB-emerald.svg)](https://github.com)
+[![Repository Size](https://img.shields.io/badge/Repo_Size-%3C_10_MB-emerald.svg)](https://github.com/kvmkashyap-stack/AtmosAI)
+[![Tests Passing](https://img.shields.io/badge/Tests-31%2F31_Passed-brightgreen.svg)](https://github.com/kvmkashyap-stack/AtmosAI)
+[![Code Quality](https://img.shields.io/badge/Linter-0_Errors_Ruff_%26_ESLint-blue.svg)](https://github.com/kvmkashyap-stack/AtmosAI)
+[![Live Demo](https://img.shields.io/badge/Live_App-atmosai--aqi.vercel.app-cyan.svg)](https://atmosai-aqi.vercel.app/)
 
 > **AtmosAI** is an autonomous atmospheric defense intelligence platform engineered to help families and urban communities navigate severe winter smog and nocturnal thermal inversions. It calculates real-world diurnal boundary layer physics, suggests tailored low-emission routines, guides DIY Corsi-Rosenthal box filter construction, and quantifies direct pulmonary and environmental impact using deterministic mathematical standards.
+
+**Live Platform**: [https://atmosai-aqi.vercel.app/](https://atmosai-aqi.vercel.app/)  
+**GitHub Repository**: [https://github.com/kvmkashyap-stack/AtmosAI](https://github.com/kvmkashyap-stack/AtmosAI)
 
 ---
 
@@ -215,12 +221,14 @@ AtmosAI/
 
 | Submission Rule | Required | AtmosAI Status | Verification Command |
 | :--- | :--- | :--- | :--- |
-| **Repository Size** | `< 10 MB` | **~804 KiB** ($\approx 0.8\text{ MB}$) | `git count-objects -vH` |
-| **Branch Structure** | Single branch only | **`master`** (1 branch) | `git branch -a` |
-| **Public Visibility** | Must be public | **Ready for Public Push** | Repository is unencumbered |
-| **API Endpoints** | Complete & operational | **11 / 11 Endpoints Passed** | Automated test suite |
-| **Backend Tests** | Validated functionality | **16 / 16 Tests Passed** | `pytest tests/` |
+| **Repository Size** | `< 10 MB` | **~8.45 MB** (Strictly $< 10\text{ MB}$) | `git ls-tree -r -l HEAD` |
+| **Branch Structure** | Single branch only | **`master`** (Synchronized to `main`) | `git branch -a` |
+| **Public Visibility** | Must be public | **Public on GitHub** | [kvmkashyap-stack/AtmosAI](https://github.com/kvmkashyap-stack/AtmosAI) |
+| **API Endpoints** | Complete & operational | **14 / 14 Endpoints Operational** | Automated test suite |
+| **Backend Tests** | Validated functionality | **31 / 31 Tests Passed (100% Green)** | `pytest tests/` |
+| **Code Quality** | Zero linter warnings | **0 Errors in Ruff & ESLint** | `ruff check app` / `npm run lint` |
 | **Frontend Build** | Zero compile errors | **8 / 8 Static Routes Built** | `npm run build` |
+| **Accessibility** | WCAG 2.1 AA | **Dynamic ARIA & High Contrast** | Tested in Light & Dark Mode |
 
 ---
 

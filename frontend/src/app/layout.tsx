@@ -9,6 +9,53 @@ export const metadata: Metadata = {
   title: "AtmosAI - Autonomous Atmospheric Smog Defense Platform",
   description:
     "Intelligent atmospheric defense platform helping families and urban communities navigate severe winter smog and nocturnal thermal inversion with low-emission routines and verified indoor air quality hacks.",
+  keywords: [
+    "AtmosAI",
+    "Winter Smog",
+    "Thermal Inversion",
+    "Air Quality Index",
+    "AQI Telemetry",
+    "Corsi-Rosenthal Box",
+    "Indoor Air Quality Twin",
+    "EPA Mass Balance",
+    "Berkeley Earth Cigarettes",
+    "Clean Air",
+  ],
+  authors: [{ name: "AtmosAI Team" }],
+  creator: "AtmosAI",
+  publisher: "AtmosAI",
+  metadataBase: new URL("https://atmosai-aqi.vercel.app"),
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: "AtmosAI - Autonomous Atmospheric Smog Defense Platform",
+    description:
+      "Autonomous atmospheric defense platform featuring live WAQI telemetry, Diurnal Inversion Radar with convective countdown, and Virtual IAQ Twin Simulator.",
+    url: "https://atmosai-aqi.vercel.app",
+    siteName: "AtmosAI",
+    images: [
+      {
+        url: "/logo.png",
+        width: 512,
+        height: 512,
+        alt: "AtmosAI Emblem",
+      },
+    ],
+    locale: "en_US",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AtmosAI - Autonomous Atmospheric Smog Defense Platform",
+    description:
+      "Autonomous atmospheric defense platform featuring live WAQI telemetry, Diurnal Inversion Radar with convective countdown, and Virtual IAQ Twin Simulator.",
+    images: ["/logo.png"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
   icons: {
     icon: "/logo.png",
     shortcut: "/logo.png",
