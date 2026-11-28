@@ -71,8 +71,8 @@ export default function SafeWindowTimeline({ city = "Delhi" }: { city?: string }
                   isSafe
                     ? "bg-gradient-to-t from-cyan-500 to-emerald-400 shadow-sm shadow-cyan-400/50"
                     : isSevereInversion
-                    ? "bg-purple-300 dark:bg-purple-950/80"
-                    : "bg-slate-300 dark:bg-slate-800"
+                    ? "bg-purple-300 dark:bg-purple-900/70 dark:border dark:border-purple-600/50 hover:bg-purple-800"
+                    : "bg-slate-300 dark:bg-slate-700/80 hover:bg-slate-600"
                 }`}
               />
             );

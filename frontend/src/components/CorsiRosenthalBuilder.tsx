@@ -58,7 +58,7 @@ export default function CorsiRosenthalBuilder() {
                 <span>4-Filter Cube</span>
                 <Layers className="w-3.5 h-3.5" />
               </div>
-              <div className="text-[10px] text-slate-500 mt-0.5">Peak CADR (~450+ CFM)</div>
+              <div className="text-[10px] text-slate-600 dark:text-slate-300 mt-0.5">Peak CADR (~450+ CFM)</div>
             </button>
 
             <button
@@ -74,7 +74,7 @@ export default function CorsiRosenthalBuilder() {
                 <span>2-Filter Wedge</span>
                 <Wind className="w-3.5 h-3.5" />
               </div>
-              <div className="text-[10px] text-slate-500 mt-0.5">Compact (~280 CFM)</div>
+              <div className="text-[10px] text-slate-600 dark:text-slate-300 mt-0.5">Compact (~280 CFM)</div>
             </button>
           </div>
         </div>
@@ -115,7 +115,7 @@ export default function CorsiRosenthalBuilder() {
         <div className="flex items-center justify-between p-3 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
           <div>
             <span className="font-bold text-slate-900 dark:text-white block">Cardboard Shroud</span>
-            <span className="text-[10px] text-slate-500">Prevents vortex reverse flow (+20% CADR)</span>
+            <span className="text-[10px] text-slate-600 dark:text-slate-300">Prevents vortex reverse flow (+20% CADR)</span>
           </div>
           <button
             type="button"
@@ -138,19 +138,19 @@ export default function CorsiRosenthalBuilder() {
             <span className="text-[10px] uppercase font-bold text-cyan-600 dark:text-cyan-400 block">Clean Air Rate</span>
             <div className="flex items-baseline gap-1 mt-0.5">
               <span className="text-2xl font-black text-slate-900 dark:text-white">{effectiveCADR}</span>
-              <span className="text-[10px] text-slate-500">CFM</span>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">CFM</span>
             </div>
           </div>
           <div>
-            <span className="text-[10px] uppercase font-bold text-slate-500 block">Air Changes</span>
-            <span className={`text-xl font-black ${ach >= 5 ? "text-emerald-500" : "text-amber-500"}`}>
+            <span className="text-[10px] uppercase font-bold text-slate-600 dark:text-slate-300 block">Air Changes</span>
+            <span className={`text-xl font-black ${ach >= 5 ? "text-emerald-500 dark:text-emerald-400" : "text-amber-500 dark:text-amber-400"}`}>
               {ach} ACH
             </span>
           </div>
           <div>
             <span className="text-[10px] uppercase font-bold text-emerald-600 dark:text-emerald-400 block">Cost / Savings</span>
             <span className="text-sm font-bold text-slate-900 dark:text-white">
-              ${totalCost} <span className="text-[10px] text-emerald-500">(Save ~${savings})</span>
+              ${totalCost} <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">(Save ~${savings})</span>
             </span>
           </div>
         </div>

@@ -135,11 +135,11 @@ export default function VirtualIAQTwin({
                   className={`p-3 rounded-2xl border text-left transition-all ${
                     roomPreset === p.id
                       ? "bg-gradient-to-r from-cyan-500/20 to-blue-500/20 border-cyan-400 text-slate-900 dark:text-white font-bold shadow-md shadow-cyan-500/10"
-                      : "bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-400"
+                      : "bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-slate-400"
                   }`}
                 >
                   <div className="text-xs font-bold text-slate-900 dark:text-white">{p.label}</div>
-                  <div className="text-[10px] text-cyan-600 dark:text-cyan-400 mt-0.5">{p.size}</div>
+                  <div className="text-[10px] text-cyan-600 dark:text-cyan-300 mt-0.5 font-medium">{p.size}</div>
                 </button>
               ))}
             </div>
@@ -164,11 +164,11 @@ export default function VirtualIAQTwin({
                   className={`p-2.5 rounded-xl border text-center transition ${
                     sealingLevel === s.id
                       ? "bg-cyan-500/20 border-cyan-400 text-cyan-700 dark:text-cyan-300 font-bold"
-                      : "bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400"
+                      : "bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200"
                   }`}
                 >
                   <div className="text-xs font-bold">{s.label}</div>
-                  <div className="text-[9px] opacity-75 mt-0.5">{s.sub}</div>
+                  <div className="text-[9px] opacity-80 mt-0.5">{s.sub}</div>
                 </button>
               ))}
             </div>
@@ -214,12 +214,12 @@ export default function VirtualIAQTwin({
                   className={`w-full p-3 rounded-2xl border text-left transition flex items-center justify-between ${
                     purificationMode === m.id
                       ? "bg-gradient-to-r from-cyan-500/15 via-blue-500/15 to-transparent border-cyan-400 text-slate-900 dark:text-white font-bold shadow-sm"
-                      : "bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:border-slate-400"
+                      : "bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 hover:border-slate-400"
                   }`}
                 >
                   <div>
                     <div className="text-xs font-bold text-slate-900 dark:text-white">{m.label}</div>
-                    <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">{m.sub}</div>
+                    <div className="text-[10px] text-slate-500 dark:text-slate-300 mt-0.5">{m.sub}</div>
                   </div>
                   <span
                     className={`text-[9px] font-extrabold px-2 py-0.5 rounded-full border ${
@@ -243,13 +243,13 @@ export default function VirtualIAQTwin({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 relative z-10">
               {/* Outdoor Telemetry Box */}
               <div className="p-4 rounded-2xl bg-slate-800/60 border border-slate-700/80 text-center">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300 dark:text-slate-200 block mb-1">
                   Outdoor Ground Air ({outdoorCity})
                 </span>
                 <div className="text-3xl sm:text-4xl font-black text-rose-400">
-                  {outdoorPM25} <span className="text-xs text-slate-400 font-normal">µg/m³</span>
+                  {outdoorPM25} <span className="text-xs text-slate-300 font-normal">µg/m³</span>
                 </div>
-                <div className="text-xs font-bold text-slate-300 mt-1">
+                <div className="text-xs font-bold text-slate-200 mt-1">
                   AQI: {simData?.outdoor_aqi ?? 150}
                 </div>
                 <span className="inline-block mt-2 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40">
@@ -265,7 +265,7 @@ export default function VirtualIAQTwin({
                     : "bg-amber-950/40 border-amber-500/50 text-amber-300"
                 }`}
               >
-                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-300 dark:text-slate-200 block mb-1">
                   Simulated Indoor Air (Room Twin)
                 </span>
                 <div
@@ -273,9 +273,9 @@ export default function VirtualIAQTwin({
                     isSafe ? "text-emerald-400 text-glow-cyan" : "text-amber-400"
                   }`}
                 >
-                  {simData?.indoor_pm25 ?? 0} <span className="text-xs text-slate-400 font-normal">µg/m³</span>
+                  {simData?.indoor_pm25 ?? 0} <span className="text-xs text-slate-300 font-normal">µg/m³</span>
                 </div>
-                <div className="text-xs font-bold text-slate-200 mt-1">
+                <div className="text-xs font-bold text-slate-100 mt-1">
                   AQI: {simData?.indoor_aqi ?? 0} ({simData?.indoor_category ?? "Safe"})
                 </div>
                 <span
@@ -292,7 +292,7 @@ export default function VirtualIAQTwin({
 
             {/* Infiltration Mass Balance Bar */}
             <div className="mt-6 pt-4 border-t border-slate-800">
-              <div className="flex justify-between text-xs text-slate-300 mb-1.5 font-semibold">
+              <div className="flex justify-between text-xs text-slate-200 mb-1.5 font-semibold">
                 <span>Indoor Protection Efficiency</span>
                 <span className="text-cyan-400 font-black">{simData?.exposure_reduction_pct ?? 0}%</span>
               </div>
@@ -308,57 +308,57 @@ export default function VirtualIAQTwin({
           {/* Key Engineering Impact Stats */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-bold uppercase">
+              <span className="text-[10px] text-slate-600 dark:text-slate-300 block font-bold uppercase">
                 Clean Air CADR
               </span>
               <span className="text-lg font-black text-slate-900 dark:text-white mt-0.5 block">
-                {simData?.cadr_m3h ?? 0} <span className="text-[10px] font-normal text-slate-400">m³/h</span>
+                {simData?.cadr_m3h ?? 0} <span className="text-[10px] font-normal text-slate-500 dark:text-slate-400">m³/h</span>
               </span>
-              <span className="text-[9px] text-cyan-600 dark:text-cyan-400">
+              <span className="text-[9px] text-cyan-600 dark:text-cyan-300 font-semibold">
                 {simData?.air_changes_per_hour ?? 0} Air Changes/hr
               </span>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-bold uppercase">
+              <span className="text-[10px] text-slate-600 dark:text-slate-300 block font-bold uppercase">
                 90% Clearance
               </span>
               <span className="text-lg font-black text-slate-900 dark:text-white mt-0.5 block">
-                {simData?.time_to_90pct_clean_minutes ?? 0} <span className="text-[10px] font-normal text-slate-400">min</span>
+                {simData?.time_to_90pct_clean_minutes ?? 0} <span className="text-[10px] font-normal text-slate-500 dark:text-slate-400">min</span>
               </span>
-              <span className="text-[9px] text-emerald-600 dark:text-emerald-400">Time to Purge Smog</span>
+              <span className="text-[9px] text-emerald-600 dark:text-emerald-300 font-semibold">Time to Purge Smog</span>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-bold uppercase">
+              <span className="text-[10px] text-slate-600 dark:text-slate-300 block font-bold uppercase">
                 Hourly Dose Saved
               </span>
               <span className="text-lg font-black text-slate-900 dark:text-white mt-0.5 block">
-                {simData?.hourly_inhaled_dose_blocked_ug ?? 0} <span className="text-[10px] font-normal text-slate-400">µg</span>
+                {simData?.hourly_inhaled_dose_blocked_ug ?? 0} <span className="text-[10px] font-normal text-slate-500 dark:text-slate-400">µg</span>
               </span>
-              <span className="text-[9px] text-cyan-600 dark:text-cyan-400">Alveolar PM2.5 Blocked</span>
+              <span className="text-[9px] text-cyan-600 dark:text-cyan-300 font-semibold">Alveolar PM2.5 Blocked</span>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-bold uppercase">
+              <span className="text-[10px] text-slate-600 dark:text-slate-300 block font-bold uppercase">
                 Cigarettes Avoided
               </span>
               <span className="text-lg font-black text-cyan-600 dark:text-cyan-300 mt-0.5 block">
-                {simData?.daily_cigarettes_avoided ?? 0} <span className="text-[10px] font-normal text-slate-400">/day</span>
+                {simData?.daily_cigarettes_avoided ?? 0} <span className="text-[10px] font-normal text-slate-500 dark:text-slate-400">/day</span>
               </span>
-              <span className="text-[9px] text-purple-600 dark:text-purple-400">Berkeley Earth Equiv.</span>
+              <span className="text-[9px] text-purple-600 dark:text-purple-300 font-semibold">Berkeley Earth Equiv.</span>
             </div>
           </div>
 
           {/* Governing Physics Footer Badge */}
-          <div className="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800/80 text-[11px] text-slate-600 dark:text-slate-400 flex items-start gap-2">
+          <div className="p-3.5 rounded-2xl bg-slate-100/80 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 text-[11px] text-slate-700 dark:text-slate-200 flex items-start gap-2">
             <Info className="w-4 h-4 text-cyan-500 shrink-0 mt-0.5" />
             <div>
               <span className="font-bold text-slate-900 dark:text-white">Deterministic Mass-Balance Equation: </span>
               <code className="text-cyan-600 dark:text-cyan-300 font-mono text-[10px] bg-slate-200 dark:bg-slate-800 px-1.5 py-0.5 rounded">
                 C_in = C_out × (P × AER) / (AER + k_dep + CADR/V)
               </code>
-              <p className="mt-1 text-[10px] leading-relaxed">
+              <p className="mt-1 text-[10px] text-slate-600 dark:text-slate-300 leading-relaxed">
                 Models structural infiltration, particle surface gravitational deposition (k=0.2h⁻¹), and continuous mechanical filtration. Zero hardcoded approximations.
               </p>
             </div>

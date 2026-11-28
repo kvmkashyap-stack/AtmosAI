@@ -89,7 +89,7 @@ export default function ImpactCalculator({ initialAQI = 320 }: { initialAQI?: nu
         {/* Metrics Grid */}
         <div className="grid grid-cols-2 gap-2 pt-1">
           <div className="p-3 rounded-xl bg-slate-100/70 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
-            <span className="text-[10px] text-slate-500 block">PM2.5 Blocked</span>
+            <span className="text-[10px] text-slate-500 dark:text-slate-300 font-medium block">PM2.5 Blocked</span>
             <div className="text-xl font-black text-slate-900 dark:text-white mt-0.5">
               {metrics ? formatNumber(metrics.avoided_pm25_inhalation_ug, 0) : "1,450"}{" "}
               <span className="text-[10px] text-cyan-600 dark:text-cyan-400">µg</span>
@@ -97,26 +97,26 @@ export default function ImpactCalculator({ initialAQI = 320 }: { initialAQI?: nu
           </div>
 
           <div className="p-3 rounded-xl bg-slate-100/70 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
-            <span className="text-[10px] text-slate-500 block">Cigarettes Avoided</span>
+            <span className="text-[10px] text-slate-500 dark:text-slate-300 font-medium block">Cigarettes Avoided</span>
             <div className="text-xl font-black text-amber-600 dark:text-amber-300 mt-0.5">
               {metrics ? formatNumber(metrics.cigarette_equivalents_avoided, 1) : "3.2"}{" "}
-              <span className="text-[10px] text-slate-400">cigs</span>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">cigs</span>
             </div>
           </div>
 
           <div className="p-3 rounded-xl bg-slate-100/70 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
-            <span className="text-[10px] text-slate-500 block">Clean Air Filtered</span>
+            <span className="text-[10px] text-slate-500 dark:text-slate-300 font-medium block">Clean Air Filtered</span>
             <div className="text-xl font-black text-blue-600 dark:text-blue-300 mt-0.5">
               {metrics ? formatNumber(metrics.clean_air_delivered_m3, 0) : "3,600"}{" "}
-              <span className="text-[10px] text-slate-400">m³</span>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">m³</span>
             </div>
           </div>
 
           <div className="p-3 rounded-xl bg-slate-100/70 dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800">
-            <span className="text-[10px] text-slate-500 block">CO2 Mitigated</span>
+            <span className="text-[10px] text-slate-500 dark:text-slate-300 font-medium block">CO2 Mitigated</span>
             <div className="text-xl font-black text-emerald-600 dark:text-emerald-300 mt-0.5">
               {metrics ? formatNumber(metrics.co2_kg_saved, 1) : "4.8"}{" "}
-              <span className="text-[10px] text-slate-400">kg</span>
+              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">kg</span>
             </div>
           </div>
         </div>

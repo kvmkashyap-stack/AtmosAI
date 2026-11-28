@@ -230,7 +230,7 @@ export default function AtmosphericMap({
 
           const popupContent = `
             <div style="font-family: inherit; min-width: 200px; padding: 4px;">
-              <div style="font-weight: 800; font-size: 13px; margin-bottom: 4px; color: #0f172a;">
+              <div style="font-weight: 800; font-size: 13px; margin-bottom: 4px;">
                 📍 ${data.city || city}
               </div>
               <div style="display: flex; align-items: center; gap: 6px; margin-bottom: 6px;">
@@ -238,13 +238,13 @@ export default function AtmosphericMap({
                   AQI ${data.aqi} • ${col.name}
                 </span>
               </div>
-              <div style="font-size: 11px; color: #475569; line-height: 1.4;">
+              <div style="font-size: 11px; line-height: 1.4; opacity: 0.95;">
                 <strong>Coordinates:</strong> ${finalLat.toFixed(4)}°, ${finalLon.toFixed(4)}°<br/>
                 <strong>PM2.5:</strong> ${data.pollutants?.pm25 ?? "--"} µg/m³<br/>
                 <strong>Inversion:</strong> ${data.thermal_inversion_active ? "⚠️ Trapping Active" : "✅ Dispersed"}<br/>
                 <strong>Telemetry:</strong> ${data.source || "WAQI Ground Station"}
               </div>
-              <a href="/agent" style="display: block; margin-top: 8px; padding: 4px 10px; background: #06b6d4; color: #020617; font-weight: 700; font-size: 11px; text-align: center; border-radius: 6px; text-decoration: none;">
+              <a href="/agent" style="display: block; margin-top: 8px; padding: 5px 10px; background: #06b6d4; color: #020617; font-weight: 800; font-size: 11px; text-align: center; border-radius: 6px; text-decoration: none;">
                 Launch Atmos Agent Defense →
               </a>
             </div>

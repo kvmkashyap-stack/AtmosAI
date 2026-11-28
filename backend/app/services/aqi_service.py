@@ -27,23 +27,25 @@ from app.schemas.common import AQICategory, InversionRiskLevel
 class AQIService:
     """Async AQI service with caching and winter smog physics calculations."""
 
-    CACHE_TTL_SECONDS = 900  # 15 minutes cache for high efficiency
+    CACHE_TTL_SECONDS = 60  # 1 minute fresh cache for live responsiveness
 
     def __init__(self):
         self._cache: dict[str, tuple[float, AQIReportResponse]] = {}
 
     def _get_cache_key(self, city: str, lat: float | None = None, lon: float | None = None) -> str:
+        clean = city.strip().lower() if city else ""
+        if clean:
+            return f"city:{clean}"
         if lat is not None and lon is not None:
             return f"geo:{round(lat, 3)},{round(lon, 3)}"
-        return city.strip().lower()
+        return "default"
 
     async def get_city_aqi(
         self, city: str, lat: float | None = None, lon: float | None = None
     ) -> AQIReportResponse:
         """
         Fetch real-time air quality data for a given city or geographic point.
-        Checks cache first; if missing or expired, fetches from WAQI API or runs
-        the winter atmospheric physics model.
+        Checks cache first; if missing or expired, fetches live telemetry from WAQI API.
         """
         cache_key = self._get_cache_key(city, lat, lon)
         now = time.time()
@@ -53,17 +55,16 @@ class AQIService:
             if now - timestamp < self.CACHE_TTL_SECONDS:
                 return cached_report
 
-        # Attempt external API query if token is configured
+        # Query live WAQI API
         if settings.WAQI_API_TOKEN:
             try:
                 report = await self._fetch_waqi_api(city, lat, lon)
                 self._cache[cache_key] = (now, report)
                 return report
-            except Exception:
-                # Fallback to atmospheric physics model seamlessly on network/token errors
-                pass
+            except Exception as exc:
+                print(f"WAQI live fetch error for {city}: {exc}")
 
-        # Atmospheric physics computation
+        # Physics atmospheric simulation if token is missing
         report = self._simulate_winter_smog_physics(city, lat, lon)
         self._cache[cache_key] = (now, report)
         return report
@@ -71,24 +72,13 @@ class AQIService:
     async def _fetch_waqi_api(
         self, city: str, lat: float | None = None, lon: float | None = None
     ) -> AQIReportResponse:
-        """Fetch live telemetry from WAQI API with geo-lookup and intelligent search fallback."""
+        """Fetch live telemetry from WAQI API with city-first priority and geo fallback."""
         clean_city = city.strip()
         feed_data = None
 
         async with httpx.AsyncClient(timeout=8.0) as client:
-            # Step 1: If lat and lon are provided, perform direct geo-station lookup
-            if lat is not None and lon is not None:
-                geo_url = f"https://api.waqi.info/feed/geo:{lat};{lon}/?token={settings.WAQI_API_TOKEN}"
-                try:
-                    res = await client.get(geo_url)
-                    data = res.json()
-                    if data.get("status") == "ok" and isinstance(data.get("data"), dict):
-                        feed_data = data["data"]
-                except Exception:
-                    pass
-
-            # Step 2: Direct city feed lookup
-            if not feed_data and clean_city:
+            # Step 1: Direct city feed lookup FIRST (ensures accurate city station)
+            if clean_city:
                 url = f"https://api.waqi.info/feed/{clean_city}/?token={settings.WAQI_API_TOKEN}"
                 try:
                     response = await client.get(url)
@@ -98,20 +88,34 @@ class AQIService:
                 except Exception:
                     pass
 
-            # Step 3: Intelligent search lookup if direct feed is missing or unknown
+            # Step 2: Intelligent station search if direct feed is missing (e.g. Bangalore -> Bengaluru station)
             if not feed_data and clean_city:
                 search_url = f"https://api.waqi.info/search/?keyword={clean_city}&token={settings.WAQI_API_TOKEN}"
-                response = await client.get(search_url)
-                search_res = response.json()
-                if search_res.get("status") == "ok" and search_res.get("data"):
-                    best_match = search_res["data"][0]
-                    uid = best_match.get("uid")
-                    if uid:
-                        station_url = f"https://api.waqi.info/feed/@{uid}/?token={settings.WAQI_API_TOKEN}"
-                        st_res = await client.get(station_url)
-                        st_data = st_res.json()
-                        if st_data.get("status") == "ok" and isinstance(st_data.get("data"), dict):
-                            feed_data = st_data["data"]
+                try:
+                    response = await client.get(search_url)
+                    search_res = response.json()
+                    if search_res.get("status") == "ok" and search_res.get("data"):
+                        best_match = search_res["data"][0]
+                        uid = best_match.get("uid")
+                        if uid:
+                            station_url = f"https://api.waqi.info/feed/@{uid}/?token={settings.WAQI_API_TOKEN}"
+                            st_res = await client.get(station_url)
+                            st_data = st_res.json()
+                            if st_data.get("status") == "ok" and isinstance(st_data.get("data"), dict):
+                                feed_data = st_data["data"]
+                except Exception:
+                    pass
+
+            # Step 3: Pure GPS coordinates lookup ONLY if city was empty or not matched
+            if not feed_data and lat is not None and lon is not None:
+                geo_url = f"https://api.waqi.info/feed/geo:{lat};{lon}/?token={settings.WAQI_API_TOKEN}"
+                try:
+                    res = await client.get(geo_url)
+                    data = res.json()
+                    if data.get("status") == "ok" and isinstance(data.get("data"), dict):
+                        feed_data = data["data"]
+                except Exception:
+                    pass
 
             if not feed_data:
                 raise ValueError(f"No live station found for: {city or f'{lat},{lon}'}")

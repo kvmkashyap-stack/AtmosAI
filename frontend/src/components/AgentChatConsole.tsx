@@ -220,9 +220,9 @@ How can I help protect your home and family today?`,
                                 {getToolIcon(trace.tool_name)}
                                 <span>{trace.tool_name}</span>
                               </span>
-                              <span className="text-[9px] text-slate-400">{trace.source}</span>
+                              <span className="text-[9px] text-slate-500 dark:text-slate-400 font-medium">{trace.source}</span>
                             </div>
-                            <div className="text-slate-500 pl-5">
+                            <div className="text-slate-600 dark:text-slate-300 pl-5">
                               <span>Params:</span> {JSON.stringify(trace.inputs)}
                             </div>
                             <div className="text-emerald-700 dark:text-emerald-300 pl-5 font-semibold">

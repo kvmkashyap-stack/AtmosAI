@@ -128,19 +128,19 @@ export default function LiveAQIWidget({
             <div className="p-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
               <span className="text-[10px] font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider block">PM2.5</span>
               <span className="text-lg font-black text-slate-900 dark:text-white">{formatNumber(data.pollutants.pm25)}</span>
-              <span className="text-[9px] text-slate-500 block">µg/m³</span>
+              <span className="text-[9px] text-slate-500 dark:text-slate-400 block font-medium">µg/m³</span>
             </div>
 
             <div className="p-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
               <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider block">PM10</span>
               <span className="text-lg font-black text-slate-900 dark:text-white">{formatNumber(data.pollutants.pm10)}</span>
-              <span className="text-[9px] text-slate-500 block">µg/m³</span>
+              <span className="text-[9px] text-slate-500 dark:text-slate-400 block font-medium">µg/m³</span>
             </div>
 
             <div className="p-2.5 rounded-xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800">
               <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 uppercase tracking-wider block">NO2</span>
               <span className="text-lg font-black text-slate-900 dark:text-white">{formatNumber(data.pollutants.no2 || 45.2)}</span>
-              <span className="text-[9px] text-slate-500 block">ppb</span>
+              <span className="text-[9px] text-slate-500 dark:text-slate-400 block font-medium">ppb</span>
             </div>
           </div>
         </div>

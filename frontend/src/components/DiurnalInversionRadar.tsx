@@ -198,15 +198,15 @@ export default function DiurnalInversionRadar({ city = "Delhi" }: DiurnalInversi
           <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
             24-Hour Diurnal Boundary Layer Curve & Hourly Risk Profile
           </span>
-          <div className="flex items-center gap-4 text-[10px] text-slate-500 dark:text-slate-400 font-medium">
-            <span className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded bg-emerald-500" /> Safe Solar Window (13:00 - 15:30)
+          <div className="flex items-center gap-4 text-[10px] text-slate-600 dark:text-slate-300 font-semibold">
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded bg-emerald-500 shadow-sm" /> Safe Solar Window (13:00 - 15:30)
             </span>
-            <span className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded bg-amber-500" /> Morning Mixing
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded bg-amber-500 shadow-sm" /> Morning Mixing
             </span>
-            <span className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded bg-purple-900" /> Nocturnal Inversion Cap
+            <span className="flex items-center gap-1.5">
+              <span className="w-2.5 h-2.5 rounded bg-purple-500 dark:bg-purple-400 shadow-sm" /> Nocturnal Inversion Cap
             </span>
           </div>
         </div>
@@ -234,13 +234,13 @@ export default function DiurnalInversionRadar({ city = "Delhi" }: DiurnalInversi
                   isSafe
                     ? "bg-gradient-to-t from-emerald-600 to-cyan-400 shadow-md shadow-emerald-500/20"
                     : isNocturnal
-                    ? "bg-purple-950/80 hover:bg-purple-900"
-                    : "bg-amber-600/60 hover:bg-amber-500/70"
+                    ? "bg-purple-900/80 border border-purple-700/60 hover:bg-purple-800"
+                    : "bg-amber-600/70 border border-amber-500/40 hover:bg-amber-500"
                 }`}
               >
                 {/* Micro Height Fill Indicator */}
                 <div
-                  className="w-full bg-white/20 rounded-sm transition-all"
+                  className="w-full bg-white/30 rounded-sm transition-all"
                   style={{ height: `${Math.round((pt.pbl_height_meters / 1050) * 100)}%` }}
                 />
               </div>
@@ -249,7 +249,7 @@ export default function DiurnalInversionRadar({ city = "Delhi" }: DiurnalInversi
         </div>
 
         {/* Hour Axis Labels */}
-        <div className="flex justify-between text-[10px] text-slate-400 font-mono mt-2 px-1">
+        <div className="flex justify-between text-[10px] text-slate-500 dark:text-slate-300 font-mono mt-2 px-1 font-semibold">
           <span>00:00 (Trap)</span>
           <span>06:00</span>
           <span>10:00</span>
