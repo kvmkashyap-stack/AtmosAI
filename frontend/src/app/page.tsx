@@ -15,10 +15,13 @@ import {
   MapPin,
 } from "lucide-react";
 import LiveAQIWidget from "@/components/LiveAQIWidget";
+import DiurnalInversionRadar from "@/components/DiurnalInversionRadar";
+import VirtualIAQTwin from "@/components/VirtualIAQTwin";
 import SafeWindowTimeline from "@/components/SafeWindowTimeline";
 
 export default function HomePage() {
   const [selectedCity, setSelectedCity] = useState("Delhi");
+  const [currentPM25, setCurrentPM25] = useState(108.0);
 
   return (
     <div className="flex flex-col gap-16 sm:gap-24 pb-20">
@@ -113,12 +116,22 @@ export default function HomePage() {
 
       {/* Live Ground Radar */}
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-        <LiveAQIWidget onLocationChange={(loc) => setSelectedCity(loc)} />
+        <LiveAQIWidget
+          onLocationChange={(loc, aqi, pm25) => {
+            setSelectedCity(loc);
+            if (pm25 !== undefined && pm25 > 0) setCurrentPM25(pm25);
+          }}
+        />
       </section>
 
-      {/* 24-Hour Diurnal Safe Window Timeline */}
+      {/* USP 1: Live Diurnal Thermal Inversion Radar & Convective Window Countdown */}
       <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
-        <SafeWindowTimeline city={selectedCity} />
+        <DiurnalInversionRadar city={selectedCity} />
+      </section>
+
+      {/* USP 2: Virtual Indoor Air Quality (IAQ) Twin Simulator */}
+      <section className="px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full">
+        <VirtualIAQTwin outdoorPM25={currentPM25} outdoorCity={selectedCity} />
       </section>
 
       {/* High-Impact Feature Grid with Direct "Explore the Agent" CTAs */}

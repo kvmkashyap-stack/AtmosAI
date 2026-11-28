@@ -8,7 +8,7 @@ import { Search, ShieldCheck, ThermometerSnowflake, RefreshCw } from "lucide-rea
 export default function LiveAQIWidget({
   onLocationChange,
 }: {
-  onLocationChange?: (loc: string, aqi: number) => void;
+  onLocationChange?: (loc: string, aqi: number, pm25?: number) => void;
 }) {
   const [cityInput, setCityInput] = useState("Delhi");
   const [activeCity, setActiveCity] = useState("Delhi");
@@ -21,7 +21,7 @@ export default function LiveAQIWidget({
       const res = await fetchCurrentAQI(targetCity);
       setData(res);
       if (onLocationChange) {
-        onLocationChange(res.location, res.aqi);
+        onLocationChange(res.location, res.aqi, res.pollutants?.pm25);
       }
     } catch (err) {
       console.error("AQI fetch failed:", err);

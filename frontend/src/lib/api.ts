@@ -285,3 +285,78 @@ export async function queryAtmosAgent(body: {
 
   return await res.json();
 }
+
+export interface IAQSimulationRequest {
+  outdoor_pm25: number;
+  room_area_m2?: number;
+  ceiling_height_m?: number;
+  sealing_level?: "drafty" | "standard" | "weather_stripped";
+  purification_mode?: "none" | "diy_corsi_rosenthal" | "hepa_standard" | "hepa_high_capacity";
+  occupant_count?: number;
+}
+
+export interface IAQSimulationResponse {
+  outdoor_pm25: number;
+  outdoor_aqi: number;
+  indoor_pm25: number;
+  indoor_aqi: number;
+  indoor_category: string;
+  exposure_reduction_pct: number;
+  cadr_m3h: number;
+  air_changes_per_hour: number;
+  time_to_90pct_clean_minutes: number;
+  hourly_inhaled_dose_blocked_ug: number;
+  daily_cigarettes_avoided: number;
+  safety_tier: string;
+  physics_audit: Record<string, any>;
+}
+
+export interface HourlyPBLSnapshot {
+  hour: number;
+  pbl_height_meters: number;
+  trapping_index_pct: number;
+  relative_smog_concentration_factor: number;
+  is_safe_window: boolean;
+  stage_label: string;
+}
+
+export interface InversionRadarResponse {
+  city: string;
+  current_hour: number;
+  current_minute: number;
+  current_pbl_height_meters: number;
+  current_trapping_index_pct: number;
+  current_stage: "nocturnal_trap" | "morning_breakup" | "convective_window_open" | "evening_collapse";
+  current_stage_description: string;
+  is_convective_window_active_now: boolean;
+  countdown_target_label: string;
+  countdown_seconds_remaining: number;
+  safe_window_interval: string;
+  recommended_action: string;
+  hourly_diurnal_curve: HourlyPBLSnapshot[];
+}
+
+export async function simulateIAQTwin(payload: IAQSimulationRequest): Promise<IAQSimulationResponse> {
+  const res = await fetch(`${API_BASE}/iaq-twin/simulate`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      outdoor_pm25: payload.outdoor_pm25,
+      room_area_m2: payload.room_area_m2 ?? 20.0,
+      ceiling_height_m: payload.ceiling_height_m ?? 2.7,
+      sealing_level: payload.sealing_level ?? "standard",
+      purification_mode: payload.purification_mode ?? "diy_corsi_rosenthal",
+      occupant_count: payload.occupant_count ?? 2,
+    }),
+  });
+  if (!res.ok) throw new Error(`IAQ Simulation failed: ${res.status}`);
+  return await res.json();
+}
+
+export async function fetchInversionRadar(city: string = "Delhi"): Promise<InversionRadarResponse> {
+  const res = await fetch(`${API_BASE}/inversion-radar/status?city=${encodeURIComponent(city)}`, {
+    cache: "no-store",
+  });
+  if (!res.ok) throw new Error(`Inversion radar failed: ${res.status}`);
+  return await res.json();
+}
