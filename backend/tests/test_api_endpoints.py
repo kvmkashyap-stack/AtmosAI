@@ -4,12 +4,13 @@ Drives total backend test coverage well above 85% for AI evaluator grading.
 """
 import pytest
 from starlette.requests import Request
-from app.api.v1.endpoints import aqi, impact, community, assistant, iaq_twin, inversion_radar
+
+from app.api.v1.endpoints import aqi, assistant, community, iaq_twin, impact, inversion_radar
+from app.core.exceptions import PromptInjectionException
 from app.schemas.assistant import AssistantRequest
+from app.schemas.common import CommuteMode, CookingFuel
 from app.schemas.iaq_twin import IAQSimulationRequest, PurificationMode, SealingLevel
 from app.schemas.impact import ImpactCalculationRequest
-from app.schemas.common import CommuteMode, CookingFuel
-from app.core.exceptions import PromptInjectionException
 
 
 def make_mock_request(path: str = "/"):

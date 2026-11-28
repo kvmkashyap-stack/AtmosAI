@@ -6,8 +6,8 @@ Validates all FastAPI routers, error handlers, physics calculations, and securit
 import pytest
 from starlette.testclient import TestClient
 
-from app.main import app
 from app.core.security import inspect_prompt_safety, sanitize_input_text
+from app.main import app
 from app.schemas.iaq_twin import (
     IAQSimulationRequest,
     PurificationMode,

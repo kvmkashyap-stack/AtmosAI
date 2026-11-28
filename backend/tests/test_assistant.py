@@ -2,11 +2,12 @@
 Unit and integration tests for Assistant security defenses, prompt sanitization, and LangGraph workflow.
 """
 import pytest
+
+from app.agents.graph import run_atmos_agent_workflow
 from app.core.security import inspect_prompt_safety, sanitize_input_text
 from app.schemas.assistant import AssistantRequest
-from app.schemas.family import FamilyProfile, FamilyMember
 from app.schemas.common import AgeGroup, CommuteMode, CookingFuel, HousingType
-from app.agents.graph import run_atmos_agent_workflow
+from app.schemas.family import FamilyMember, FamilyProfile
 
 
 def test_prompt_injection_detection():

@@ -2,9 +2,9 @@
 Unit tests for Direct Impact mathematical formulas and community aggregations.
 Ensures calculations for PM2.5 averted, Berkeley Earth cigarette equivalents, and CO2 are accurate.
 """
-from app.services.impact_service import impact_service
-from app.schemas.impact import ImpactCalculationRequest
 from app.schemas.common import CommuteMode, CookingFuel
+from app.schemas.impact import ImpactCalculationRequest
+from app.services.impact_service import impact_service
 
 
 def test_calculate_direct_impact():

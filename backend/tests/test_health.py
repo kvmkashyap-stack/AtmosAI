@@ -3,6 +3,7 @@ Unit tests for the health endpoint.
 Verifies system readiness, version metadata, and subsystem status.
 """
 import pytest
+
 from app.api.v1.endpoints.health import health_check
 
 

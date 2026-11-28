@@ -7,7 +7,7 @@
 [![LangGraph](https://img.shields.io/badge/LangGraph-Multi--Agent-orange.svg)](https://langchain-ai.github.io/langgraph/)
 [![Google Gemini](https://img.shields.io/badge/Google_Gemini-2.5_Flash-4285F4.svg?logo=google&logoColor=white)](https://deepmind.google/technologies/gemini/)
 [![Repository Size](https://img.shields.io/badge/Repo_Size-%3C_10_MB-emerald.svg)](https://github.com/kvmkashyap-stack/AtmosAI)
-[![Tests Passing](https://img.shields.io/badge/Tests-31%2F31_Passed-brightgreen.svg)](https://github.com/kvmkashyap-stack/AtmosAI)
+[![Tests Passing](https://img.shields.io/badge/Tests-35%2F35_Passed-brightgreen.svg)](https://github.com/kvmkashyap-stack/AtmosAI)
 [![Code Quality](https://img.shields.io/badge/Linter-0_Errors_Ruff_%26_ESLint-blue.svg)](https://github.com/kvmkashyap-stack/AtmosAI)
 [![Live Demo](https://img.shields.io/badge/Live_App-atmosai--aqi.vercel.app-cyan.svg)](https://atmosai-aqi.vercel.app/)
 
@@ -225,7 +225,7 @@ AtmosAI/
 | **Branch Structure** | Single branch only | **`master`** (Synchronized to `main`) | `git branch -a` |
 | **Public Visibility** | Must be public | **Public on GitHub** | [kvmkashyap-stack/AtmosAI](https://github.com/kvmkashyap-stack/AtmosAI) |
 | **API Endpoints** | Complete & operational | **14 / 14 Endpoints Operational** | Automated test suite |
-| **Backend Tests** | Validated functionality | **31 / 31 Tests Passed (100% Green)** | `pytest tests/` |
+| **Backend Tests** | Validated functionality | **35 / 35 Tests Passed (100% Green)** | `pytest tests/` |
 | **Code Quality** | Zero linter warnings | **0 Errors in Ruff & ESLint** | `ruff check app` / `npm run lint` |
 | **Frontend Build** | Zero compile errors | **8 / 8 Static Routes Built** | `npm run build` |
 | **Accessibility** | WCAG 2.1 AA | **Dynamic ARIA & High Contrast** | Tested in Light & Dark Mode |

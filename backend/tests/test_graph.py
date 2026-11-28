@@ -3,9 +3,9 @@ Unit tests for the LangGraph multi-agent workflow nodes.
 Tests vulnerability assessment logic, routine optimization, IAQ hacks, and impact quantification.
 """
 from app.agents.nodes.family_node import family_vulnerability_node
-from app.agents.nodes.routine_node import routine_optimizer_node
 from app.agents.nodes.iaq_node import iaq_hacks_node
 from app.agents.nodes.impact_node import impact_quantifier_node
+from app.agents.nodes.routine_node import routine_optimizer_node
 
 
 def test_family_vulnerability_node_detection():
