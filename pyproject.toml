@@ -19,6 +19,14 @@ ignore = [
 
 [tool.pytest.ini_options]
 minversion = "7.0"
-addopts = "-v --strict-markers"
+addopts = "-v --strict-markers -p no:warnings"
 testpaths = ["backend/tests"]
+pythonpath = ["backend"]
 asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::RuntimeWarning",
+    "ignore::UserWarning",
+    "ignore::pytest.PytestDeprecationWarning",
+]
